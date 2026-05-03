@@ -1,0 +1,126 @@
+{
+  "id": "caso-003",
+  "titulo": "O Cofre Vazio da Rua das Palmeiras",
+  "categoria": "roubo",
+  "nivel": "extremo",
+  "resumo": "Na manhã de segunda-feira, a agência bancária da Rua das Palmeiras abriu normalmente, porém o cofre principal estava completamente vazio. Nenhuma fechadura havia sido forçada, os alarmes não dispararam e as câmeras ficaram fora do ar por apenas nove minutos durante a madrugada.\n\nA quantia desaparecida ultrapassa milhões em dinheiro e joias guardadas por clientes. Apenas seis pessoas tinham acesso direto ou indireto aos sistemas internos naquela noite. O caso parece impossível: alguém entrou, limpou tudo e saiu sem deixar vestígios. Entre dívidas ocultas, acessos clonados e alianças improváveis, descobrir a verdade exigirá atenção total aos detalhes.",
+  "crime": "roubo",
+  "culpado": "Felipe Moraes",
+  "culpadoId": "sus-005",
+  "profissaoCulpado": "Técnico de TI",
+  "local": "Sala do cofre",
+  "objeto": "Crachá clonado",
+  "motivo": "Felipe acumulava dívidas altas com apostas e usou seu conhecimento técnico para invadir o sistema e roubar o cofre antes de fugir do país.",
+  "suspeitos": [
+    {
+      "id": "sus-001",
+      "nome": "Bruna Leal",
+      "profissao": "Caixa chefe"
+    },
+    {
+      "id": "sus-002",
+      "nome": "Eduardo Nobre",
+      "profissao": "Gerente da agência"
+    },
+    {
+      "id": "sus-003",
+      "nome": "Samuel Dias",
+      "profissao": "Segurança noturno"
+    },
+    {
+      "id": "sus-004",
+      "nome": "Nina Torres",
+      "profissao": "Auditora externa"
+    },
+    {
+      "id": "sus-005",
+      "nome": "Felipe Moraes",
+      "profissao": "Técnico de TI"
+    },
+    {
+      "id": "sus-006",
+      "nome": "Otávio Luz",
+      "profissao": "Cliente VIP"
+    }
+  ],
+  "locais": [
+    "Sala do cofre",
+    "Sala de monitoramento",
+    "Escritório do gerente",
+    "Estacionamento subterrâneo",
+    "Arquivo interno",
+    "Recepção principal"
+  ],
+  "objetos": [
+    "Crachá clonado",
+    "Pendrive criptografado",
+    "Maleta preta",
+    "Chave mestra",
+    "Luvas pretas",
+    "Relógio quebrado"
+  ],
+  "pistas": [
+    {
+      "id": "pista-1",
+      "texto": "O sistema registrou abertura regular do cofre às 03h17, sem uso de força.",
+      "rodada": 1
+    },
+    {
+      "id": "pista-2",
+      "texto": "As câmeras ficaram fora do ar por exatamente nove minutos durante a madrugada.",
+      "rodada": 2
+    },
+    {
+      "id": "pista-3",
+      "texto": "O segurança Samuel afirma não ter saído da portaria em nenhum momento.",
+      "rodada": 3
+    },
+    {
+      "id": "pista-4",
+      "texto": "Um crachá do gerente foi usado no corredor do cofre, embora ele estivesse em casa.",
+      "rodada": 4
+    },
+    {
+      "id": "pista-5",
+      "texto": "Felipe esteve na agência no domingo alegando manutenção emergencial nos servidores.",
+      "rodada": 5
+    },
+    {
+      "id": "pista-6",
+      "texto": "No lixo técnico foi encontrado plástico cortado compatível com clonagem de cartão RFID.",
+      "rodada": 6
+    },
+    {
+      "id": "pista-7",
+      "texto": "As câmeras não falharam: alguém programou reinicialização remota temporizada.",
+      "rodada": 7
+    },
+    {
+      "id": "pista-8",
+      "texto": "Na casa de Felipe havia passagem aérea internacional comprada para o dia seguinte ao roubo.",
+      "rodada": 8
+    }
+  ],
+  "eventos": [
+    {
+      "id": "evento-1",
+      "tipo": "testemunha_mentiu",
+      "texto": "Uma testemunha mentiu sobre nunca ter retornado ao banco no domingo.",
+      "rodada": 4
+    },
+    {
+      "id": "evento-2",
+      "tipo": "documento_apareceu",
+      "texto": "Um relatório técnico desaparecido apareceu dentro de uma gaveta trancada.",
+      "rodada": 6
+    },
+    {
+      "id": "evento-3",
+      "tipo": "revelacao_chocante",
+      "texto": "Descobriu-se que a pane das câmeras foi criada manualmente e não por defeito.",
+      "rodada": 8
+    }
+  ],
+  "rodadasMax": 6,
+  "accusationsMax": 1
+}

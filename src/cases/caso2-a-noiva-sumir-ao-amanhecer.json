@@ -1,0 +1,126 @@
+{
+  "id": "caso-002",
+  "titulo": "A Noiva Sumiu ao Amanhecer",
+  "categoria": "sequestro",
+  "nivel": "dificil",
+  "resumo": "Na manhã de um casamento luxuoso realizado no Resort Costa Dourada, a noiva Isabela Ferraz desapareceu poucas horas antes da cerimônia. Seu quarto estava trancado por dentro, o vestido permanecia pendurado e o celular foi encontrado desligado sob a cama. Não havia sinais de luta nem pedidos de resgate.\n\nSeis pessoas próximas circulavam livremente pelo resort naquela madrugada: familiares, funcionários e convidados íntimos. Todos tinham algum motivo para impedir a união entre Isabela e o empresário Ricardo Lobo. O que parecia um sequestro simples rapidamente revelou segredos de herança, chantagem e traição. Cabe aos investigadores descobrir quem levou a noiva e por quê.",
+  "crime": "sequestro",
+  "culpado": "Paulo Ferraz",
+  "culpadoId": "sus-004",
+  "profissaoCulpado": "Irmão da noiva",
+  "local": "Garagem de serviço",
+  "objeto": "Van branca",
+  "motivo": "Paulo queria impedir o casamento para evitar que Isabela assumisse o controle da herança da família e descobrisse seus desvios de dinheiro.",
+  "suspeitos": [
+    {
+      "id": "sus-001",
+      "nome": "Clara Mendes",
+      "profissao": "Cerimonialista"
+    },
+    {
+      "id": "sus-002",
+      "nome": "Ricardo Lobo",
+      "profissao": "Noivo empresário"
+    },
+    {
+      "id": "sus-003",
+      "nome": "Marta Ferraz",
+      "profissao": "Mãe da noiva"
+    },
+    {
+      "id": "sus-004",
+      "nome": "Paulo Ferraz",
+      "profissao": "Irmão da noiva"
+    },
+    {
+      "id": "sus-005",
+      "nome": "Diego Alves",
+      "profissao": "Motorista do resort"
+    },
+    {
+      "id": "sus-006",
+      "nome": "Sofia Reis",
+      "profissao": "Melhor amiga da noiva"
+    }
+  ],
+  "locais": [
+    "Suíte nupcial",
+    "Capela do resort",
+    "Garagem de serviço",
+    "Jardim tropical",
+    "Cozinha central",
+    "Pier privativo"
+  ],
+  "objetos": [
+    "Van branca",
+    "Buquê rasgado",
+    "Celular desligado",
+    "Chave reserva",
+    "Envelope com dinheiro",
+    "Câmera quebrada"
+  ],
+  "pistas": [
+    {
+      "id": "pista-1",
+      "texto": "A porta da suíte estava trancada por dentro, mas a janela lateral dava acesso ao corredor externo.",
+      "rodada": 1
+    },
+    {
+      "id": "pista-2",
+      "texto": "O vestido de noiva estava intacto, indicando que Isabela desapareceu antes de se arrumar.",
+      "rodada": 2
+    },
+    {
+      "id": "pista-3",
+      "texto": "Funcionários ouviram uma van ligar na garagem às 5h12 da manhã.",
+      "rodada": 3
+    },
+    {
+      "id": "pista-4",
+      "texto": "Paulo afirmou ter dormido a madrugada inteira, porém seu quarto estava vazio às 5h.",
+      "rodada": 4
+    },
+    {
+      "id": "pista-5",
+      "texto": "O celular da noiva continha mensagens apagadas discutindo contas da família.",
+      "rodada": 5
+    },
+    {
+      "id": "pista-6",
+      "texto": "Na garagem foi encontrado um pedaço do véu preso na porta de uma van branca.",
+      "rodada": 6
+    },
+    {
+      "id": "pista-7",
+      "texto": "Documentos revelam que Isabela herdaria o controle financeiro da família após o casamento.",
+      "rodada": 7
+    },
+    {
+      "id": "pista-8",
+      "texto": "Imagens recuperadas mostram Paulo dirigindo a van e Isabela consciente no banco traseiro.",
+      "rodada": 8
+    }
+  ],
+  "eventos": [
+    {
+      "id": "evento-1",
+      "tipo": "testemunha_mentiu",
+      "texto": "Uma testemunha mentiu sobre onde estava durante a madrugada.",
+      "rodada": 4
+    },
+    {
+      "id": "evento-2",
+      "tipo": "documento_apareceu",
+      "texto": "Um extrato bancário comprometedor apareceu dentro de um envelope escondido.",
+      "rodada": 6
+    },
+    {
+      "id": "evento-3",
+      "tipo": "revelacao_chocante",
+      "texto": "Descobriu-se que a noiva já suspeitava de desvio de dinheiro feito por alguém da família.",
+      "rodada": 8
+    }
+  ],
+  "rodadasMax": 7,
+  "accusationsMax": 2
+}

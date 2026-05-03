@@ -1,0 +1,102 @@
+{
+  "id": "caso-001",
+  "titulo": "O Homicídio da Mansão da Serra",
+  "categoria": "assassinato",
+  "nivel": "medio",
+  "resumo": "Na noite de tempestade, o magnate EduardoFound foi encontrado morto em seu escritório na Mansão da Serra. A polícia foi chamada imediatamente, mas as circunstâncias são obscuras. Cinco suspeitos estavam presentes na mansão aquela noite, cada um com seus próprios segredos.",
+  "crime": "assassinato",
+  "culpado": "Dr. Ricardo Torres",
+  "culpadoId": "sus-001",
+  "profissaoCulpado": "Médico pessoal",
+  "local": "Mansão da Serra",
+  "objeto": "Xingling de prata",
+  "motivo": "O suspeito descobriu que a vítima estava planejando revelar sua fraude médica e destruir sua carreira.",
+  "suspeitos": [
+    { "id": "sus-001", "nome": "Dr. Ricardo Torres", "profissao": "Médico pessoal da vítima" },
+    { "id": "sus-002", "nome": "Sra. Clara Oliveira", "profissao": "Esposa da vítima" },
+    { "id": "sus-003", "nome": "Sr. Bruno Silva", "profissao": "Empregado pessoal" },
+    { "id": "sus-004", "nome": "Dra. Fernanda Alves", "profissao": "Advogada" },
+    { "id": "sus-005", "nome": "Comandante Pedro Santos", "profissao": "Amigo íntimo" },
+    { "id": "sus-006", "nome": "Sra. Marina Costa", "profissao": "Ex-namorada" }
+  ],
+  "locais": [
+    "Mansão da Serra",
+    "Clube Privado",
+    "Hotel Luxo",
+    "Teatro Antigo",
+    "Museu Regional",
+    "Restaurante Francês"
+  ],
+  "objetos": [
+    "Xingling de prata",
+    "Veneno",
+    "Revólver",
+    "Corda",
+    "Tesoura",
+    "Martelo"
+  ],
+  "pistas": [
+    {
+      "id": "pista-1",
+      "texto": "O mordomo viu o Dr. Torres entrar no escritório às 22h30, poucos minutos antes da hora估计 da morte.",
+      "rodada": 1
+    },
+    {
+      "id": "pista-2",
+      "texto": "A equipe de limpeza encontrou uma seringa quebrada perto da janela do escritório.",
+      "rodada": 2
+    },
+    {
+      "id": "pista-3",
+      "texto": "O teste de toxologia revelou vestígios de um medicamento raro que o Dr. Torres prescrevia.",
+      "rodada": 3
+    },
+    {
+      "id": "pista-4",
+      "texto": "Um artigo de revista sobre 'Fraude Médica' foi encontrado na mesa do Dr. Torres.",
+      "rodada": 4
+    },
+    {
+      "id": "pista-5",
+      "texto": "A srta. Clara tinha um álibi duvidoso - estava no quarto sozinha durante o período do crime.",
+      "rodada": 5
+    },
+    {
+      "id": "pista-6",
+      "texto": "O Dr. Torres foi visto queimando documentos no jardim aquela manhã.",
+      "rodada": 6
+    },
+    {
+      "id": "pista-7",
+      "texto": "A câmera de segurança do corredor foi desativada exatamente às 22h25.",
+      "rodada": 7
+    },
+    {
+      "id": "pista-8",
+      "texto": "O testamento da vítima foi modificado três dias antes da morte, removendo o Dr. Torres da herança.",
+      "rodada": 8
+    }
+  ],
+  "eventos": [
+    {
+      "id": "evento-1",
+      "tipo": "testemunha_mentiu",
+      "texto": "A empregada revelou estar mentindo sobre não ter visto ninguém!",
+      "rodada": 4
+    },
+    {
+      "id": "evento-2",
+      "tipo": "documento_apareceu",
+      "texto": "Um documento comprometedor apareceu na biblioteca!",
+      "rodada": 5
+    },
+    {
+      "id": "evento-3",
+      "tipo": "revelacao_chocante",
+      "texto": "Uma revelação chocante mudou completamente a investigação!",
+      "rodada": 7
+    }
+  ],
+  "rodadasMax": 8,
+  "accusationsMax": 3
+}

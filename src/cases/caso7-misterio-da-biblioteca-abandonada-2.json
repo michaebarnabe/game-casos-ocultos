@@ -1,0 +1,126 @@
+{
+    "id": "caso-007",
+    "titulo": "O Mistério da Biblioteca Abandonada - 2",
+    "categoria": "misterio",
+    "nivel": "extremo",
+    "resumo": "Na antiga biblioteca municipal, fechada há mais de vinte anos após um incêndio inexplicável, o professor aposentado Álvaro Mendes foi encontrado desacordado entre estantes destruídas. Ao despertar, não lembrava do próprio nome. Em suas mãos havia um livro sem título, escrito em códigos indecifráveis e páginas arrancadas.\n\nA cidade inteira reagiu com medo. O professor havia passado décadas pesquisando um escândalo enterrado envolvendo políticos, mortes suspeitas e desaparecimento de arquivos públicos. Seis pessoas ligadas ao passado da cidade surgem como suspeitas: cada uma com motivos para impedir que a verdade reapareça.\n\nMas nada neste caso é direto. Testemunhos se contradizem, provas apontam para múltiplos culpados e o verdadeiro plano foi construído para parecer impossível de resolver.",
+    "crime": "misterio",
+    "culpado": "Dra. Monica Rezende",
+    "culpadoId": "sus-004",
+    "profissaoCulpado": "Psiquiatra",
+    "local": "Biblioteca Abandonada",
+    "objeto": "Livro antigo adulterado",
+    "motivo": "Monica era filha secreta de um ex-prefeito envolvido no escândalo. Manipulou a memória do professor durante anos como paciente para esconder documentos que destruiriam sua família e sua carreira.",
+    "suspeitos": [
+        {
+            "id": "sus-001",
+            "nome": "José Carlos Pereira",
+            "profissao": "Político veterano"
+        },
+        {
+            "id": "sus-002",
+            "nome": "Tatiana Lopes",
+            "profissao": "Historiadora"
+        },
+        {
+            "id": "sus-003",
+            "nome": "Vinicius Castro",
+            "profissao": "Jornalista investigativo"
+        },
+        {
+            "id": "sus-004",
+            "nome": "Monica Rezende",
+            "profissao": "Psiquiatra"
+        },
+        {
+            "id": "sus-005",
+            "nome": "Andre Fonseca",
+            "profissao": "Bibliotecário aposentado"
+        },
+        {
+            "id": "sus-006",
+            "nome": "Patricia Novaes",
+            "profissao": "Vereadora"
+        }
+    ],
+    "locais": [
+        "Biblioteca Abandonada",
+        "Prefeitura Antiga",
+        "Consultório Psiquiátrico",
+        "Museu Regional",
+        "Arquivo Municipal",
+        "Cemitério Antigo"
+    ],
+    "objetos": [
+        "Livro antigo adulterado",
+        "Chave enferrujada",
+        "Relógio de bolso",
+        "Fotografia rasgada",
+        "Fita cassete",
+        "Receita médica"
+    ],
+    "pistas": [
+        {
+            "id": "pista-1",
+            "texto": "O relógio do professor parou exatamente às 21h17, mas a perícia indica que ele caiu após 22h.",
+            "rodada": 1
+        },
+        {
+            "id": "pista-2",
+            "texto": "O livro continha códigos históricos reais, porém três páginas foram substituídas por cópias modernas.",
+            "rodada": 2
+        },
+        {
+            "id": "pista-3",
+            "texto": "Tatiana Lopes jurou nunca ter entrado na biblioteca, mas seu carro foi visto nas proximidades.",
+            "rodada": 3
+        },
+        {
+            "id": "pista-4",
+            "texto": "José Carlos apagou registros de visitas antigas envolvendo o professor nos arquivos públicos.",
+            "rodada": 4
+        },
+        {
+            "id": "pista-5",
+            "texto": "Receitas médicas mostram que o professor tomava remédios para memória prescritos por Monica há oito anos.",
+            "rodada": 5
+        },
+        {
+            "id": "pista-6",
+            "texto": "Uma fita cassete escondida cita o nome 'Helena Rezende', mãe de Monica e ex-secretária do prefeito morto.",
+            "rodada": 6
+        },
+        {
+            "id": "pista-7",
+            "texto": "A assinatura no laudo médico do professor foi falsificada para prolongar seu tratamento sem necessidade.",
+            "rodada": 7
+        },
+        {
+            "id": "pista-8",
+            "texto": "As páginas falsas do livro foram impressas em papel do consultório de Monica, com fibras químicas idênticas.",
+            "rodada": 8
+        }
+    ],
+    "eventos": [
+        {
+            "id": "evento-1",
+            "tipo": "testemunha_mentiu",
+            "texto": "Uma testemunha mentiu sobre jamais ter conhecido o professor antes do incidente.",
+            "rodada": 4
+        },
+        {
+            "id": "evento-2",
+            "tipo": "documento_apareceu",
+            "texto": "Um prontuário desaparecido apareceu revelando anos de tratamento psicológico irregular.",
+            "rodada": 6
+        },
+        {
+            "id": "evento-3",
+            "tipo": "revelacao_chocante",
+            "texto": "Descobriu-se que um dos suspeitos era herdeiro direto de um nome central no escândalo enterrado.",
+            "rodada": 8
+        }
+    ],
+    "rodadasMax": 6,
+    "accusationsMax": 1
+}

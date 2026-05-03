@@ -1,0 +1,126 @@
+{
+    "id": "caso-006",
+    "titulo": "O Mistério da Biblioteca Abandonada",
+    "categoria": "misterio",
+    "nivel": "extremo",
+    "resumo": "O professor Álvaro Mendes foi encontrado desacordado no centro da antiga Biblioteca Municipal, local fechado há mais de vinte anos após um incêndio nunca esclarecido. Ao despertar, não se lembrava do próprio nome. Em suas mãos havia um livro antigo escrito em códigos, parcialmente queimado, e uma chave enferrujada presa ao pescoço.\n\nA cidade inteira parece conectada ao caso. Um político influente tenta impedir a investigação, uma historiadora mente sobre documentos perdidos, um jornalista desapareceu por algumas horas e o antigo bibliotecário jura ouvir passos no prédio vazio. O que parece apenas amnésia e confusão esconde uma conspiração iniciada décadas atrás. Resolver este caso exigirá ligar detalhes mínimos, perceber mentiras sutis e desconfiar da própria narrativa apresentada.",
+    "crime": "misterio",
+    "culpado": "Dra. Tatiana Lopes",
+    "culpadoId": "sus-002",
+    "profissaoCulpado": "Historiadora",
+    "local": "Arquivo subterrâneo da Biblioteca Abandonada",
+    "objeto": "Livro antigo adulterado",
+    "motivo": "Tatiana descobriu provas de que sua família participou de um esquema político criminoso no passado. Para destruir as evidências e culpar terceiros, ela dopou o professor, alterou páginas do livro e encenou o incidente.",
+    "suspeitos": [
+        {
+            "id": "sus-001",
+            "nome": "Sr. José Carlos Pereira",
+            "profissao": "Político veterano"
+        },
+        {
+            "id": "sus-002",
+            "nome": "Dra. Tatiana Lopes",
+            "profissao": "Historiadora"
+        },
+        {
+            "id": "sus-003",
+            "nome": "Sr. Vinicius Castro",
+            "profissao": "Jornalista investigativo"
+        },
+        {
+            "id": "sus-004",
+            "nome": "Dra. Monica Rezende",
+            "profissao": "Psiquiatra"
+        },
+        {
+            "id": "sus-005",
+            "nome": "Sr. Andre Fonseca",
+            "profissao": "Ex-bibliotecário"
+        },
+        {
+            "id": "sus-006",
+            "nome": "Sra. Patricia Novaes",
+            "profissao": "Vereadora"
+        }
+    ],
+    "locais": [
+        "Biblioteca Abandonada",
+        "Arquivo subterrâneo da Biblioteca Abandonada",
+        "Prefeitura",
+        "Casa do Professor",
+        "Museu Regional",
+        "Cemitério Antigo"
+    ],
+    "objetos": [
+        "Livro antigo adulterado",
+        "Chave enferrujada",
+        "Relógio de bolso parado",
+        "Fotografia rasgada",
+        "Frasco de sedativo",
+        "Mapa incompleto"
+    ],
+    "pistas": [
+        {
+            "id": "pista-1",
+            "texto": "O relógio do professor parou exatamente às 21h14, embora o resgate tenha ocorrido às 22h40.",
+            "rodada": 1
+        },
+        {
+            "id": "pista-2",
+            "texto": "As páginas queimadas do livro não apresentam cheiro recente de fumaça.",
+            "rodada": 2
+        },
+        {
+            "id": "pista-3",
+            "texto": "Tatiana afirmou nunca ter entrado na biblioteca à noite, mas seu carro foi visto na rua lateral.",
+            "rodada": 3
+        },
+        {
+            "id": "pista-4",
+            "texto": "O político José Carlos tentou comprar o livro antes mesmo de saber seu conteúdo.",
+            "rodada": 4
+        },
+        {
+            "id": "pista-5",
+            "texto": "No bolso do professor havia um bilhete com apenas três letras: T.L.P.",
+            "rodada": 5
+        },
+        {
+            "id": "pista-6",
+            "texto": "O frasco de sedativo encontrado no arquivo subterrâneo foi vendido mediante receita médica antiga.",
+            "rodada": 6
+        },
+        {
+            "id": "pista-7",
+            "texto": "A fotografia rasgada mostra o avô de Tatiana ao lado de José Carlos e do professor há trinta anos.",
+            "rodada": 7
+        },
+        {
+            "id": "pista-8",
+            "texto": "As páginas substituídas do livro usam papel moderno envelhecido artificialmente, técnica dominada por restauradores históricos.",
+            "rodada": 8
+        }
+    ],
+    "eventos": [
+        {
+            "id": "evento-1",
+            "tipo": "testemunha_mentiu",
+            "texto": "Uma testemunha mentiu sobre nunca ter retornado ao prédio abandonado.",
+            "rodada": 4
+        },
+        {
+            "id": "evento-2",
+            "tipo": "documento_apareceu",
+            "texto": "Um registro de restauração antiga apareceu contendo assinatura escondida.",
+            "rodada": 6
+        },
+        {
+            "id": "evento-3",
+            "tipo": "revelacao_chocante",
+            "texto": "Descobriu-se que o livro verdadeiro havia sido trocado por uma cópia parcialmente adulterada.",
+            "rodada": 8
+        }
+    ],
+    "rodadasMax": 6,
+    "accusationsMax": 1
+}

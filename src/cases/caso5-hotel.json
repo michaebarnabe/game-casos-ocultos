@@ -1,0 +1,102 @@
+{
+    "id": "caso-005",
+    "titulo": "O Último Jantar no Hotel Imperial",
+    "categoria": "assassinato",
+    "nivel": "medio",
+    "resumo": "Na noite de inauguração do luxuoso Hotel Imperial, convidados influentes participaram de um jantar exclusivo no salão principal. Durante o brinde final, o empresário Augusto Valença — investidor principal do hotel — caiu morto diante de todos após beber uma taça de vinho. O salão foi imediatamente isolado, e apenas seis pessoas tiveram contato direto com a vítima naquela noite.\n\nEntre os presentes estavam uma sócia traída, um chef endividado, uma cantora contratada, o gerente do hotel, um segurança antigo e a esposa de Augusto. Todos possuíam algum motivo para desejar sua queda. Agora cabe aos investigadores descobrir quem transformou uma noite de celebração em assassinato.",
+    "crime": "assassinato",
+    "culpado": "Helena Valença",
+    "culpadoId": "sus-001",
+    "profissaoCulpado": "Esposa da vítima",
+    "local": "Salão Imperial",
+    "objeto": "Frasco de veneno líquido",
+    "motivo": "Helena descobriu que seria abandonada e retirada do testamento após anos de casamento por interesse.",
+    "suspeitos": [
+        { "id": "sus-001", "nome": "Helena Valença", "profissao": "Esposa da vítima" },
+        { "id": "sus-002", "nome": "Marcos Telles", "profissao": "Gerente do hotel" },
+        { "id": "sus-003", "nome": "Renato Braga", "profissao": "Chef executivo" },
+        { "id": "sus-004", "nome": "Lívia Monteiro", "profissao": "Cantora convidada" },
+        { "id": "sus-005", "nome": "Sandro Nunes", "profissao": "Segurança particular" },
+        { "id": "sus-006", "nome": "Vivian Costa", "profissao": "Sócia comercial" }
+    ],
+    "locais": [
+        "Salão Imperial",
+        "Cozinha principal",
+        "Cobertura presidencial",
+        "Adega subterrânea",
+        "Jardim interno",
+        "Escritório administrativo"
+    ],
+    "objetos": [
+        "Frasco de veneno líquido",
+        "Faca de cozinha",
+        "Taça quebrada",
+        "Chave mestra",
+        "Contrato rasgado",
+        "Celular bloqueado"
+    ],
+    "pistas": [
+        {
+            "id": "pista-1",
+            "texto": "A vítima morreu segundos após beber da própria taça durante o brinde.",
+            "rodada": 1
+        },
+        {
+            "id": "pista-2",
+            "texto": "O chef afirmou que ninguém da cozinha teve acesso às bebidas servidas no salão.",
+            "rodada": 2
+        },
+        {
+            "id": "pista-3",
+            "texto": "Uma funcionária viu Helena próxima à mesa principal minutos antes do discurso.",
+            "rodada": 3
+        },
+        {
+            "id": "pista-4",
+            "texto": "O celular da vítima continha mensagens apagadas trocadas com uma mulher desconhecida.",
+            "rodada": 4
+        },
+        {
+            "id": "pista-5",
+            "texto": "A sócia Vivian discutiu com Augusto horas antes sobre dinheiro desviado.",
+            "rodada": 5
+        },
+        {
+            "id": "pista-6",
+            "texto": "Na bolsa de Helena havia luvas descartáveis manchadas de vinho.",
+            "rodada": 6
+        },
+        {
+            "id": "pista-7",
+            "texto": "O testamento seria atualizado na manhã seguinte, retirando Helena como herdeira principal.",
+            "rodada": 7
+        },
+        {
+            "id": "pista-8",
+            "texto": "Resquícios do mesmo veneno foram encontrados no banheiro feminino em um pequeno frasco vazio.",
+            "rodada": 8
+        }
+    ],
+    "eventos": [
+        {
+            "id": "evento-1",
+            "tipo": "testemunha_mentiu",
+            "texto": "O gerente admitiu que mentiu sobre estar no escritório durante o brinde.",
+            "rodada": 4
+        },
+        {
+            "id": "evento-2",
+            "tipo": "documento_apareceu",
+            "texto": "Um rascunho do novo testamento foi encontrado na cobertura presidencial.",
+            "rodada": 6
+        },
+        {
+            "id": "evento-3",
+            "tipo": "revelacao_chocante",
+            "texto": "Descobriu-se que Augusto mantinha um relacionamento secreto e planejava pedir divórcio.",
+            "rodada": 8
+        }
+    ],
+    "rodadasMax": 8,
+    "accusationsMax": 3
+}

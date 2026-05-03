@@ -1,0 +1,126 @@
+{
+  "id": "caso-004",
+  "titulo": "Silêncio na Ala Norte",
+  "categoria": "misterio",
+  "nivel": "extremo",
+  "resumo": "O antigo Hospital Santa Helena interditou a Ala Norte após um incêndio anos atrás. Mesmo vazia, funcionários relatavam passos durante a madrugada, luzes acendendo sozinhas e vozes vindas dos corredores fechados. Quando a direção decidiu vender o prédio anexo, documentos importantes desapareceram e um médico sumiu por algumas horas.\n\nA imprensa espalhou rumores sobrenaturais, pacientes pediram transferência e parte da equipe se recusou a trabalhar à noite. Seis pessoas tinham acesso às áreas internas do hospital. O que parecia assombração escondia um plano calculado envolvendo corrupção, remédios desviados e medo usado como arma.",
+  "crime": "engano",
+  "culpado": "Dr. Jonas Prado",
+  "culpadoId": "sus-003",
+  "profissaoCulpado": "Diretor clínico",
+  "local": "Ala Norte",
+  "objeto": "Gravador escondido",
+  "motivo": "Jonas criou os supostos fenômenos para afastar funcionários da Ala Norte e esconder um esquema de desvio de medicamentos e documentos falsificados.",
+  "suspeitos": [
+    {
+      "id": "sus-001",
+      "nome": "Paula Ribeiro",
+      "profissao": "Enfermeira chefe"
+    },
+    {
+      "id": "sus-002",
+      "nome": "Carlos Neves",
+      "profissao": "Vigia noturno"
+    },
+    {
+      "id": "sus-003",
+      "nome": "Dr. Jonas Prado",
+      "profissao": "Diretor clínico"
+    },
+    {
+      "id": "sus-004",
+      "nome": "Mirela Campos",
+      "profissao": "Recepcionista"
+    },
+    {
+      "id": "sus-005",
+      "nome": "Vera Luz",
+      "profissao": "Paciente antiga"
+    },
+    {
+      "id": "sus-006",
+      "nome": "Rogério Lima",
+      "profissao": "Técnico de manutenção"
+    }
+  ],
+  "locais": [
+    "Ala Norte",
+    "Farmácia interna",
+    "Subsolo técnico",
+    "Recepção principal",
+    "UTI desativada",
+    "Sala administrativa"
+  ],
+  "objetos": [
+    "Gravador escondido",
+    "Lanterna médica",
+    "Prontuário rasgado",
+    "Carrinho hospitalar",
+    "Chave enferrujada",
+    "Caixa de remédios"
+  ],
+  "pistas": [
+    {
+      "id": "pista-1",
+      "texto": "Os ruídos sempre aconteciam entre 2h e 3h da manhã, em horários exatos.",
+      "rodada": 1
+    },
+    {
+      "id": "pista-2",
+      "texto": "Nenhuma câmera registrou pessoas entrando na Ala Norte pelos corredores principais.",
+      "rodada": 2
+    },
+    {
+      "id": "pista-3",
+      "texto": "O vigia Carlos afirmou ouvir correntes arrastando, mas nunca investigou sozinho.",
+      "rodada": 3
+    },
+    {
+      "id": "pista-4",
+      "texto": "Na parede da Ala Norte havia marcas recentes de abertura de painel elétrico.",
+      "rodada": 4
+    },
+    {
+      "id": "pista-5",
+      "texto": "Rogério informou que existe um túnel técnico ligando o subsolo à ala interditada.",
+      "rodada": 5
+    },
+    {
+      "id": "pista-6",
+      "texto": "Faltavam caixas de medicamentos controlados no estoque da farmácia.",
+      "rodada": 6
+    },
+    {
+      "id": "pista-7",
+      "texto": "Dentro do forro foi encontrado um gravador programado para reproduzir vozes e passos.",
+      "rodada": 7
+    },
+    {
+      "id": "pista-8",
+      "texto": "A assinatura digital em relatórios falsos pertencia ao login pessoal do Dr. Jonas Prado.",
+      "rodada": 8
+    }
+  ],
+  "eventos": [
+    {
+      "id": "evento-1",
+      "tipo": "testemunha_mentiu",
+      "texto": "Uma testemunha mentiu ao afirmar que nunca entrou na ala interditada.",
+      "rodada": 4
+    },
+    {
+      "id": "evento-2",
+      "tipo": "documento_apareceu",
+      "texto": "Uma planilha escondida apareceu revelando falta de medicamentos no hospital.",
+      "rodada": 6
+    },
+    {
+      "id": "evento-3",
+      "tipo": "revelacao_chocante",
+      "texto": "Descobriu-se que os fenômenos eram acionados por equipamentos escondidos no teto.",
+      "rodada": 8
+    }
+  ],
+  "rodadasMax": 6,
+  "accusationsMax": 1
+}
