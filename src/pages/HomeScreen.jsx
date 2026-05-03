@@ -54,7 +54,7 @@ export default function HomeScreen() {
         transition={{ delay: 0.5 }}
         className="absolute bottom-8 text-text-secondary text-xs"
       >
-        v1.0 • Offline Ready
+        Criado por Michael Barnabe • v0.1
       </motion.div>
     </div>
   )
