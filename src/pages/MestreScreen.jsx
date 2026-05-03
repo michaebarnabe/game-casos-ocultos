@@ -56,7 +56,7 @@ export default function MestreScreen() {
     return `${mins}:${secs.toString().padStart(2, '0')}`
   }
   
-  const handleInterrogar = (suspeito) => {
+  const handleInterrogar = (suspeitoId) => {
     if (interrogatoriosRodada >= 2) {
       setResultadoInterrogatorio({ 
         suspeito: 'Limite atingido', 
@@ -65,8 +65,10 @@ export default function MestreScreen() {
       })
       return
     }
-    const resultado = interrogarSuspeito(suspeito)
-    setResultadoInterrogatorio({ suspeito, ...resultado })
+    const suspeitoInfo = caso.suspeitos.find(s => s.id === suspeitoId)
+    const nomeSuspeito = suspeitoInfo ? suspeitoInfo.nome : suspeitoId
+    const resultado = interrogarSuspeito(suspeitoId)
+    setResultadoInterrogatorio({ suspeito: nomeSuspeito, ...resultado })
     setInterrogatoriosRodada(interrogatoriosRodada + 1)
   }
   
@@ -99,6 +101,9 @@ export default function MestreScreen() {
                 <span className="text-lg">⏱</span>
                 <span className={`font-bold ${tempoRestante <= 10 ? 'text-accent-red' : 'text-text-primary'}`}>
                   {formatarTempo(tempoRestante)}
+                </span>
+                <span className="text-xs font-bold" style={{ color: '#bf9b30' }}>
+                  {Math.round((tempoRestante / 60) * 100)}%
                 </span>
               </div>
               <Badge variant="red">RODADA {rodada}</Badge>
@@ -369,6 +374,12 @@ export default function MestreScreen() {
               <h3 className="font-bold text-accent-gold text-lg mb-2 text-center">
                 {resultadoInterrogatorio.suspeito}
               </h3>
+              {resultadoInterrogatorio.pergunta && (
+                <div className="mb-3 p-2 rounded bg-bg-tertiary">
+                  <p className="text-xs text-text-secondary mb-1">Pergunta:</p>
+                  <p className="text-sm text-text-primary">{resultadoInterrogatorio.pergunta}</p>
+                </div>
+              )}
               <p className="text-text-secondary text-center">
                 {resultadoInterrogatorio.mensagem}
               </p>

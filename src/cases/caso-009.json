@@ -1,0 +1,249 @@
+{
+  "id": "caso-009",
+  "titulo": "O Enigma do Relógio Desaparecido",
+  "categoria": "roubo",
+  "nivel": "medio",
+  "resumo": "Durante a exposição de antiguidades no Museu Regional, um relógio raro do século XVIII foi roubado. As câmeras de segurança falharam exatamente no momento do crime.",
+  "crime": "roubo",
+  "culpado": "Lucas Mendes",
+  "culpadoId": "sus-001",
+  "profissaoCulpado": "Curador do museu",
+  "local": "Museu Regional",
+  "objeto": "Relógio de bolso",
+  "motivo": "Lucas estava endividado e precisava vender o relógio para pagar dívidas de jogo.",
+  "suspeitos": [
+    {
+      "id": "sus-001",
+      "nome": "Lucas Mendes",
+      "profissao": "Curador do museu"
+    },
+    {
+      "id": "sus-002",
+      "nome": "Ana Costa",
+      "profissao": "Segurança noturno"
+    },
+    {
+      "id": "sus-003",
+      "nome": "Rafael Oliveira",
+      "profissao": "Visitante frequente"
+    },
+    {
+      "id": "sus-004",
+      "nome": "Sofia Almeida",
+      "profissao": "Restauradora de arte"
+    },
+    {
+      "id": "sus-005",
+      "nome": "Marcos Silva",
+      "profissao": "Jornalista investigativo"
+    },
+    {
+      "id": "sus-006",
+      "nome": "Juliana Santos",
+      "profissao": "Dona de galeria"
+    }
+  ],
+  "locais": [
+    "Museu Regional",
+    "Galeria de Arte",
+    "Biblioteca Municipal",
+    "Café Central",
+    "Estação de Trem",
+    "Parque da Cidade"
+  ],
+  "objetos": [
+    "Relógio de bolso",
+    "Lupa",
+    "Chave antiga",
+    "Mapa do tesouro",
+    "Diário pessoal",
+    "Pendrive"
+  ],
+  "pistas": [
+    {
+      "id": "pista-1",
+      "texto": "A câmera principal foi desativada manualmente às 14h30.",
+      "rodada": 1
+    },
+    {
+      "id": "pista-2",
+      "texto": "Uma pegada de sapato foi encontrada perto da vitrine quebrada.",
+      "rodada": 2
+    },
+    {
+      "id": "pista-3",
+      "texto": "O relógio foi visto pela última vez durante a visita guiada de Rafael.",
+      "rodada": 3
+    },
+    {
+      "id": "pista-4",
+      "texto": "O curador Lucas saiu do museu às 14h35 com uma bolsa grande.",
+      "rodada": 4
+    },
+    {
+      "id": "pista-5",
+      "texto": "Ana Costa registrou no livro de ocorrências um barulho estranho às 14h20.",
+      "rodada": 5
+    },
+    {
+      "id": "pista-6",
+      "texto": "Sofia foi vista limpando a vitrine do relógio minutos antes do crime.",
+      "rodada": 6
+    },
+    {
+      "id": "pista-7",
+      "texto": "Marcos Silva estava entrevistando funcionários sobre segurança do museu.",
+      "rodada": 7
+    },
+    {
+      "id": "pista-8",
+      "texto": "Juliana Santos ofereceu comprar o relógio há uma semana, mas foi recusada.",
+      "rodada": 8
+    }
+  ],
+  "eventos": [
+    {
+      "id": "evento-1",
+      "tipo": "testemunha_mentiu",
+      "texto": "Rafael Oliveira mentiu! Ele disse que estava na exposição das 14h às 16h, mas o registro de entrada mostra que ele saiu do museu às 14h25.",
+      "rodada": 4
+    },
+    {
+      "id": "evento-2",
+      "tipo": "documento_apareceu",
+      "texto": "Um documento apareceu! Uma fatura de uma casa de penhores foi encontrada na gaveta de Lucas, com data de ontem e descrição de um relógio antigo idêntico ao roubado.",
+      "rodada": 6
+    },
+    {
+      "id": "evento-3",
+      "tipo": "revelacao_chocante",
+      "texto": "Revelação chocante! A impressão digital no interruptor da câmera pertence a Lucas Mendes, e ele não tinha autorização para estar na sala de segurança naquele horário.",
+      "rodada": 7
+    }
+  ],
+  "interrogatorios": [
+    {
+      "suspeitoId": "sus-001",
+      "perguntas": [
+        {
+          "pergunta": "Onde estava às 14h30?",
+          "resposta": "Eu estava no meu escritório, revisando documentos sobre as próximas exposições. Saí para almoçar depois das 15h.",
+          "ementira": true
+        },
+        {
+          "pergunta": "Percebeu algo estranho antes do roubo?",
+          "resposta": "Não, tudo parecia normal. A exposição estava tranquila.",
+          "ementira": false
+        },
+        {
+          "pergunta": "Conhecia bem o relógio roubado?",
+          "resposta": "Sim, era uma peça única. Eu mesmo organizei a vitrine para ele.",
+          "ementira": false
+        }
+      ]
+    },
+    {
+      "suspeitoId": "sus-002",
+      "perguntas": [
+        {
+          "pergunta": "Qual era sua função naquele dia?",
+          "resposta": "Eu fazia a ronda de segurança a cada hora. Estava no corredor principal às 14h20.",
+          "ementira": false
+        },
+        {
+          "pergunta": "Ouviu algum barulho suspeito?",
+          "resposta": "Sim, um estalo vindo da sala do relógio, mas quando cheguei não vi ninguém.",
+          "ementira": true
+        },
+        {
+          "pergunta": "Notou alguém agindo de forma estranha?",
+          "resposta": "Rafael estava andando rápido perto da saída, mas não dei importância.",
+          "ementira": false
+        }
+      ]
+    },
+    {
+      "suspeitoId": "sus-003",
+      "perguntas": [
+        {
+          "pergunta": "Por que visitava o museu com tanta frequência?",
+          "resposta": "Sou um entusiasta de história, especialmente relógios antigos. Estava estudando o acervo.",
+          "ementira": true
+        },
+        {
+          "pergunta": "Onde estava quando o alarme tocou?",
+          "resposta": "Já tinha saído do museu, estava indo para casa. Não ouvi nada.",
+          "ementira": false
+        },
+        {
+          "pergunta": "Conhecia o curador Lucas?",
+          "resposta": "Já conversamos algumas vezes sobre as peças, mas não temos amizade.",
+          "ementira": true
+        }
+      ]
+    },
+    {
+      "suspeitoId": "sus-004",
+      "perguntas": [
+        {
+          "pergunta": "O que fazia perto da vitrine antes do crime?",
+          "resposta": "Estava verificando o estado de conservação do vidro. É parte da minha rotina.",
+          "ementira": false
+        },
+        {
+          "pergunta": "Viu alguém mexer na vitrine?",
+          "resposta": "Não, estava concentrada no meu trabalho. Só vi o segurança passar.",
+          "ementira": false
+        },
+        {
+          "pergunta": "Sabia do valor do relógio?",
+          "resposta": "Sim, mas isso não me interessa. Só me preocupo com a preservação.",
+          "ementira": false
+        }
+      ]
+    },
+    {
+      "suspeitoId": "sus-005",
+      "perguntas": [
+        {
+          "pergunta": "O que investigava no museu?",
+          "resposta": "Estava apurando uma denúncia sobre o tráfico de antiguidades na região.",
+          "ementira": false
+        },
+        {
+          "pergunta": "Esteve perto da vitrine do relógio?",
+          "resposta": "Passei por ela durante a visita guiada, mas não toquei em nada.",
+          "ementira": false
+        },
+        {
+          "pergunta": "Tem provas do que diz?",
+          "resposta": "Sim, tenho anotações e fotos, mas não posso compartilhar ainda.",
+          "ementira": true
+        }
+      ]
+    },
+    {
+      "suspeitoId": "sus-006",
+      "perguntas": [
+        {
+          "pergunta": "Por que queria comprar o relógio?",
+          "resposta": "Porque é uma peça rara e minha galeria estava interessada em adquiri-la.",
+          "ementira": false
+        },
+        {
+          "pergunta": "Onde estava na hora do roubo?",
+          "resposta": "No meu escritório, fechando negócios. Tenho testemunhas.",
+          "ementira": true
+        },
+        {
+          "pergunta": "Conversou com Lucas sobre o relógio?",
+          "resposta": "Sim, mas ele disse que não estava à venda. Fiquei decepcionada.",
+          "ementira": false
+        }
+      ]
+    }
+  ],
+  "rodadasMax": 8,
+  "accusationsMax": 3,
+  "arquivoNome": "caso-009-o-enigma-do-relogio-desaparecido.json"
+}

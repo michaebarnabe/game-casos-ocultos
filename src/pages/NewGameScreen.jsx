@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { Button } from '../components/UI'
-import { listarCasos, categorias } from '../cases'
+import { listarCasos, categorias, carregarCaso } from '../cases'
+import { gerarCasoDeepSeek } from '../utils/geradorAI'
 
 export default function NewGameScreen() {
   const { criarNovoJogo } = useGameStore()
   const [casoSelecionado, setCasoSelecionado] = useState(null)
   const [categoriaSelecionada, setCategoriaSelecionada] = useState('todos')
   const [loading, setLoading] = useState(false)
+  const [gerando, setGerando] = useState(false)
   
   const casosFiltrados = listarCasos(categoriaSelecionada)
   
@@ -30,6 +32,23 @@ export default function NewGameScreen() {
       extremo: '#DC2626'
     }
     return colors[nivel] || '#A3A3A3'
+  }
+  
+const handleGerarCaso = async () => {
+    setGerando(true)
+    try {
+      const casosExistentes = listarCasos()
+      const numero = casosExistentes.length + 1
+      const novoCaso = await gerarCasoDeepSeek(numero)
+      
+      await new Promise(resolve => setTimeout(resolve, 500))
+      window.location.reload()
+    } catch (error) {
+      console.error('Erro completo:', error)
+      alert(`Erro: ${error.message || error.toString()}`)
+    } finally {
+      setGerando(false)
+    }
   }
   
   return (
@@ -142,6 +161,20 @@ export default function NewGameScreen() {
           >
             Voltar
           </Button>
+          
+          <div className="mt-4 pt-4 border-t border-gray-700">
+            <Button
+              onClick={handleGerarCaso}
+              disabled={gerando}
+              className="w-full"
+              style={{ 
+                fontFamily: 'Poppins',
+                backgroundColor: '#991B1B'
+              }}
+            >
+              {gerando ? 'Gerando caso com IA...' : '🤖 Gerar Novo Caso com IA'}
+            </Button>
+          </div>
         </div>
       </motion.div>
     </div>

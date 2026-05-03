@@ -1,0 +1,126 @@
+{
+  "id": "caso-008",
+  "titulo": "O Segredo do Farol Abandonado",
+  "categoria": "misterio",
+  "nivel": "dificil",
+  "resumo": "O farol da ilha, desativado há décadas, foi palco de um sumiço misterioso. O zelador desapareceu sem deixar vestígios, e uma mensagem cifrada foi encontrada no local. Investigadores tentam desvendar o que aconteceu naquela noite de nevoeiro.",
+  "crime": "desaparecimento",
+  "culpado": "Almirante Carlos Mendes",
+  "culpadoId": "sus-001",
+  "profissaoCulpado": "Aposentado da Marinha",
+  "local": "Farol da Ilha Negra",
+  "objeto": "Mapa antigo",
+  "motivo": "O zelador descobriu um tesouro escondido que o Almirante queria para si.",
+  "suspeitos": [
+    {
+      "id": "sus-001",
+      "nome": "Almirante Carlos Mendes",
+      "profissao": "Aposentado da Marinha"
+    },
+    {
+      "id": "sus-002",
+      "nome": "Dona Rosa Oliveira",
+      "profissao": "Pescadora"
+    },
+    {
+      "id": "sus-003",
+      "nome": "Jovem Lucas Silva",
+      "profissao": "Estudante de história"
+    },
+    {
+      "id": "sus-004",
+      "nome": "Sra. Helena Costa",
+      "profissao": "Bibliotecária"
+    },
+    {
+      "id": "sus-005",
+      "nome": "Comerciante João Santos",
+      "profissao": "Comerciante local"
+    },
+    {
+      "id": "sus-006",
+      "nome": "Turista Marta Alves",
+      "profissao": "Jornalista"
+    }
+  ],
+  "locais": [
+    "Farol da Ilha Negra",
+    "Praia dos Náufragos",
+    "Mercado Municipal",
+    "Casa do Zelador",
+    "Antiga Fortaleza",
+    "Porto da Cidade"
+  ],
+  "objetos": [
+    "Mapa antigo",
+    "Binóculos quebrados",
+    "Lanterna enferrujada",
+    "Corda de sisal",
+    "Diário pessoal",
+    "Moeda de ouro"
+  ],
+  "pistas": [
+    {
+      "id": "pista-1",
+      "texto": "O Almirante foi visto na ilha na noite do desaparecimento.",
+      "rodada": 1
+    },
+    {
+      "id": "pista-2",
+      "texto": "Pegadas recentes levam ao porão do farol.",
+      "rodada": 2
+    },
+    {
+      "id": "pista-3",
+      "texto": "Um pedaço de mapa rasgado foi encontrado perto da escada.",
+      "rodada": 3
+    },
+    {
+      "id": "pista-4",
+      "texto": "O diário do zelador menciona um tesouro escondido.",
+      "rodada": 4
+    },
+    {
+      "id": "pista-5",
+      "texto": "A pescadora ouviu gritos vindos do farol.",
+      "rodada": 5
+    },
+    {
+      "id": "pista-6",
+      "texto": "O Almirante comprou uma pá nova dias antes.",
+      "rodada": 6
+    },
+    {
+      "id": "pista-7",
+      "texto": "A mensagem cifrada foi escrita com tinta invisível.",
+      "rodada": 7
+    },
+    {
+      "id": "pista-8",
+      "texto": "O tesouro estava enterrado sob o farol.",
+      "rodada": 8
+    }
+  ],
+  "eventos": [
+    {
+      "id": "evento-1",
+      "tipo": "testemunha_mentiu",
+      "texto": "Uma testemunha mentiu sobre ter visto o zelador!",
+      "rodada": 3
+    },
+    {
+      "id": "evento-2",
+      "tipo": "documento_apareceu",
+      "texto": "Um documento antigo da Marinha apareceu na biblioteca!",
+      "rodada": 5
+    },
+    {
+      "id": "evento-3",
+      "tipo": "revelacao_chocante",
+      "texto": "O zelador era parente distante do Almirante!",
+      "rodada": 7
+    }
+  ],
+  "rodadasMax": 8,
+  "accusationsMax": 3
+}

@@ -12,6 +12,7 @@ const initialState = {
   eventoAtual: null,
   ultimasAcusacoes: [],
   silencias: [],
+  interrogatoriosRodada: [],
   gameOver: false,
   vitoria: null,
   config: {
@@ -63,9 +64,8 @@ export const useGameStore = create(
         })
       },
       
-      proximaRodada: () => {
+proximaRodada: () => {
         const state = get()
-        console.log('proximaRodada - rodadasMax:', state.caso?.rodadasMax, 'rodada atual:', state.rodada)
         
         const novaRodada = state.rodada + 1
         
@@ -74,43 +74,10 @@ export const useGameStore = create(
           return
         }
         
-        const eventoRodada = state.caso.eventos.find(
-          e => e.rodada === novaRodada && !e.ativo
-        )
-        
-        console.log('proximaRodada - evento:', eventoRodada)
-        
-        if (eventoRodada) {
-          const eventos = state.caso.eventos.map(e => 
-            e.id === eventoRodada.id ? { ...e, ativo: true } : e
-          )
-          const casos = { ...state.caso, eventos }
-          
-          let textoEvento = eventoRodada.texto
-          
-          if (eventoRodada.tipo === 'testemunha_mentiu') {
-            if (state.silencias.length > 0) {
-              const suspeitoJaInterrogado = state.silencias[Math.floor(Math.random() * state.silencias.length)]
-              const suspeitoInfo = casos.suspeitos.find(s => s.id === suspeitoJaInterrogado)
-              if (suspeitoInfo) {
-                textoEvento = `${suspeitoInfo.nome} estava mentindo sobre o que viu!`
-              }
-            } else {
-              const suspeitoAleatorio = casos.suspeitos[Math.floor(Math.random() * casos.suspeitos.length)]
-              textoEvento = `${suspeitoAleatorio.nome} estava mentindo sobre o que viu!`
-            }
-          }
-          
-          console.log('proximaRodada - setando evento:', textoEvento)
-          
-          set({ 
-            caso: casos, 
-            rodada: novaRodada,
-            eventoAtual: { tipo: eventoRodada.tipo, texto: textoEvento }
-          })
-        } else {
-          set({ rodada: novaRodada })
-        }
+        set({ 
+          rodada: novaRodada,
+          interrogatoriosRodada: []
+        })
       },
       
       revelarPista: () => {
@@ -136,6 +103,31 @@ export const useGameStore = create(
             audio.volume = 0.3
             audio.play().catch(() => {})
           } catch (e) {}
+        }
+        
+        const suspeitosQueMentiram = state.interrogatoriosRodada.filter(i => i.ementira === true)
+        
+        if (!state.eventoAtual && caso.eventos && caso.eventos.length > 0) {
+          const eventoTestemunhaMentiu = caso.eventos.find(e => e.tipo === 'testemunha_mentiu' && e.rodada === state.rodada)
+          
+          if (suspeitosQueMentiram.length >= 2 && eventoTestemunhaMentiu) {
+            const suspeitosMentiramIds = suspeitosQueMentiram.map(i => i.suspeitoId)
+            const suspeitoEscolhido =suspeitosMentiramIds[Math.floor(Math.random() * suspeitosMentiramIds.length)]
+            const suspeitoInfo = caso.suspeitos.find(s => s.id === suspeitoEscolhido)
+            
+            if (suspeitoInfo) {
+              const eventoPersonalizado = {
+                ...eventoTestemunhaMentiu,
+                texto: `${suspeitoInfo.nome} (${suspeitoInfo.profissao}) mentiu durante o interrogatório! Suas respostas tinham contradições.`
+              }
+              set({ eventoAtual: eventoPersonalizado })
+            }
+          } else {
+            const eventoRodada = caso.eventos.find(e => e.rodada === state.rodada && e.tipo !== 'testemunha_mentiu')
+            if (eventoRodada && Math.random() < 0.4) {
+              set({ eventoAtual: eventoRodada })
+            }
+          }
         }
       },
       
@@ -181,7 +173,7 @@ export const useGameStore = create(
           }
         }
         
-        const nomeSuspeito = suspeitoInfo.nome
+const nomeSuspeito = suspeitoInfo.nome
         const isCulpado = suspeitoId === caso.culpadoId
         const jaSilenciado = state.silencias.includes(suspeitoId)
         
@@ -198,6 +190,28 @@ export const useGameStore = create(
         
         if (state.config.vibracao) {
           try { navigator.vibrate(100) } catch (e) {}
+        }
+        
+        if (caso.interrogatorios && caso.interrogatorios.length > 0) {
+          const interrogar = caso.interrogatorios.find(i => i.suspeitoId === suspeitoId)
+          if (interrogar && interrogar.perguntas && interrogar.perguntas.length > 0) {
+            const perguntaObj = pickRandom(interrogar.perguntas)
+            
+            const novoInterrogatorio = {
+              suspeitoId,
+              ementira: perguntaObj.ementira
+            }
+            const novosInterrogatoriosRodada = [...state.interrogatoriosRodada, novoInterrogatorio]
+            set({ interrogatoriosRodada: novosInterrogatoriosRodada })
+            
+            return {
+              tipo: isCulpado ? 'culpado' : 'inocente',
+              pergunta: perguntaObj.pergunta,
+              mensagem: perguntaObj.resposta,
+              ementira: perguntaObj.ementira,
+              icon: isCulpado ? '😰' : '💬'
+            }
+          }
         }
         
         if (isCulpado) {
