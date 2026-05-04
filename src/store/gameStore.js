@@ -15,6 +15,7 @@ const initialState = {
   interrogatoriosRodada: [],
   gameOver: false,
   vitoria: null,
+  autenticado: false,
   config: {
     som: true,
     vibracao: true,
@@ -43,6 +44,8 @@ export const useGameStore = create(
       setConfig: (config) => set((state) => ({
         config: { ...state.config, ...config }
       })),
+      
+      setAutenticado: (valor) => set({ autenticado: valor }),
       
       criarNovoJogo: async (casoId) => {
         const novoCaso = await carregarCaso(casoId)

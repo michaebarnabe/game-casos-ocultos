@@ -6,11 +6,25 @@ import MestreScreen from './pages/MestreScreen'
 import AcusacaoScreen from './pages/AcusacaoScreen'
 import SettingsScreen from './pages/SettingsScreen'
 import SolucaoScreen from './pages/SolucaoScreen'
+import LoginScreen from './pages/LoginScreen'
 
 function App() {
   const screen = useGameStore((state) => state.screen)
   const caso = useGameStore((state) => state.caso)
   const theme = useGameStore((state) => state.config.theme)
+  const autenticado = useGameStore((state) => state.autenticado)
+  const setAutenticado = useGameStore((state) => state.setAutenticado)
+  
+  useEffect(() => {
+    const isAuth = localStorage.getItem('jogo_autenticado') === 'true'
+    if (isAuth && !autenticado) {
+      setAutenticado(true)
+    }
+  }, [])
+  
+  if (!autenticado) {
+    return <LoginScreen />
+  }
   
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme || 'dark')
