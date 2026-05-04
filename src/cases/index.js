@@ -1,3 +1,5 @@
+const ACCESS_SECRET = import.meta.env.VITE_ACCESS_SECRET || ''
+
 const categorias = [
   { id: 'todos', nome: 'Todos', emoji: '🎭' },
   { id: 'assassinato', nome: 'Assassinato', emoji: '🔪' },
@@ -13,7 +15,9 @@ export async function fetchCasos() {
   if (casosCache) return casosCache
   
   try {
-    const response = await fetch('/api/listar-casos')
+    const response = await fetch('/api/listar-casos', {
+      headers: { 'x-access-key': ACCESS_SECRET }
+    })
     if (!response.ok) throw new Error('Falha ao buscar casos')
     casosCache = await response.json()
     return casosCache

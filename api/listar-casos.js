@@ -1,8 +1,14 @@
 import { listObjects, getJSON } from './utils/r2Client.js'
+import { checkAuth } from './utils/auth.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Método não permitido' })
+  }
+
+  const auth = checkAuth(req)
+  if (!auth.valid) {
+    return res.status(401).json({ error: auth.message })
   }
 
   try {

@@ -1,4 +1,5 @@
 const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY || ''
+const ACCESS_SECRET = import.meta.env.VITE_ACCESS_SECRET || ''
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
 
 const MODELO_CASO = `
@@ -193,7 +194,10 @@ Agora gere um caso ORIGINAL e CRIATIVO com ID "caso-${numeroCaso.toString().padS
     
     const saveResponse = await fetch(saveUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'x-access-key': ACCESS_SECRET
+      },
       body: JSON.stringify(caso)
     })
     
