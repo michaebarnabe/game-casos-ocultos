@@ -30,8 +30,12 @@ Requisitos do JSON:
   - documento_apareceu: deve informar QUE documento, ONDE apareceu, e QUE informação relevante contém
   - revelacao_chocante: deve informar QUAL revelação sobre o culpado, local ou objeto do crime
   - CADA evento deve ter: tipo, texto detalhado (com informações específicas do caso), rodada aleatória entre 3-7 (não sequencial)
-- interrogatorios: array de 6 objetos (um para cada suspeito), cada um com suspeitoId e perguntas (array de 3 com pergunta, resposta, ementira). CULPADO mente (ementira: true), INOCENTES dizem verdade (ementira: false)
-- promptVisual: Um prompt curto (em INGLÊS) para um gerador de imagens IA, descrevendo a cena do crime de forma visual, cinematográfica e estilo noir (ex: "Realistic cinematic noir photography of a dimly lit crime scene in a library, dead body outline, vintage details, 8k, photorealistic").
+- interrogatorios: array de 6 objetos (um para cada suspeito), cada um com:
+  - suspeitoId: ID do suspeito
+  - atitude: "fala" ou "se_nega" (distribua aleatoriamente, mas o CULPADO e pelo menos 3 inocentes devem falar. Alguns podem se negar para dificultar).
+  - mensagemNegativa: se atitude for "se_nega", uma frase curta e grossa recusando falar.
+  - perguntas: array de 3 com pergunta, resposta, ementira. CULPADO mente (ementira: true), INOCENTES dizem verdade (ementira: false).
+- promptVisual: Um prompt detalhado (em INGLÊS) para um gerador de imagens IA. Deve ser extremamente descritivo, estilo noir cinematográfico, fotorealista, 8k, iluminação dramática, focado nos detalhes da cena do crime descrita.
 - rodadasMax: 8
 - accusationsMax: 3
 
@@ -128,7 +132,8 @@ export async function gerarCasoDeepSeek(numeroCaso) {
       try {
         const imageFileName = `${caso.id}-scena.jpg`
         // URL simplificada conforme solicitado
-        const polliUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(caso.promptVisual + " cinematic noir photography photorealistic")}`
+        // URL com parâmetros de alta qualidade (flux model, 1024x1024)
+        const polliUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(caso.promptVisual + " cinematic noir photography, highly detailed, photorealistic, 8k, masterpiece") }?width=1024&height=1024&model=flux&nologo=true&seed=${Math.floor(Math.random() * 10000)}`
         
         console.log('Solicitando salvamento de imagem no R2:', polliUrl)
         const imgSaveUrl = isDev ? 'http://localhost:3001/api/salvar-imagem' : '/api/salvar-imagem'

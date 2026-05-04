@@ -57,16 +57,20 @@ export default function MestreScreen() {
   }
   
   const handleInterrogar = (suspeitoId) => {
-    if (interrogatoriosRodada >= 2) {
+    const suspeitoInfo = caso.suspeitos.find(s => s.id === suspeitoId)
+    const interrogatorio = caso.interrogatorios.find(i => i.suspeitoId === suspeitoId)
+    const nomeSuspeito = suspeitoInfo ? suspeitoInfo.nome : suspeitoId
+    
+    // Verificar se o suspeito se nega a falar
+    if (interrogatorio && interrogatorio.atitude === 'se_nega') {
       setResultadoInterrogatorio({ 
-        suspeito: 'Limite atingido', 
-        mensagem: 'Máximo de 2 interrogatórios por rodada!',
-        icon: '⚠️'
+        suspeito: nomeSuspeito, 
+        mensagem: interrogatorio.mensagemNegativa || 'Não tenho nada a declarar para a polícia.',
+        icon: '🤐'
       })
       return
     }
-    const suspeitoInfo = caso.suspeitos.find(s => s.id === suspeitoId)
-    const nomeSuspeito = suspeitoInfo ? suspeitoInfo.nome : suspeitoId
+
     const resultado = interrogarSuspeito(suspeitoId)
     setResultadoInterrogatorio({ suspeito: nomeSuspeito, ...resultado })
     setInterrogatoriosRodada(interrogatoriosRodada + 1)
@@ -189,21 +193,10 @@ export default function MestreScreen() {
                               </div>
                             </div>
                             
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="w-full">
                               <Button 
                                 variant="ghost" 
-                                className="!py-2 !border-noir-gold/20 text-[10px] flex items-center justify-center gap-2"
-                                onClick={() => {
-                                  const text = `🕵️‍♂️ *CASO OCULTO: NOVA EVIDÊNCIA*\n\nInvestigadores, confiram os detalhes da cena do crime em *${caso.local}*:\n\n🔗 ${caso.imagemUrl}\n\nAnalisem com cuidado.`
-                                  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
-                                }}
-                              >
-                                <span>📲</span> WHATSAPP
-                              </Button>
-                              
-                              <Button 
-                                variant="ghost" 
-                                className="!py-2 !border-noir-gold/20 text-[10px] flex items-center justify-center gap-2"
+                                className="w-full !py-2 !border-noir-gold/20 text-[10px] flex items-center justify-center gap-2"
                                 onClick={async () => {
                                   try {
                                     const response = await fetch(caso.imagemUrl)
@@ -211,18 +204,17 @@ export default function MestreScreen() {
                                     const url = window.URL.createObjectURL(blob)
                                     const a = document.createElement('a')
                                     a.href = url
-                                    a.download = `evidencia-${caso.id}.jpg`
+                                    a.download = `cena-crime-${caso.id}.jpg`
                                     document.body.appendChild(a)
                                     a.click()
                                     window.URL.revokeObjectURL(url)
                                   } catch (err) {
                                     console.error('Erro ao baixar:', err)
-                                    // Fallback simples
                                     window.open(caso.imagemUrl, '_blank')
                                   }
                                 }}
                               >
-                                <span>📥</span> BAIXAR FOTO
+                                <span>📥</span> BAIXAR CENA
                               </Button>
                             </div>
                           </div>
@@ -267,14 +259,10 @@ export default function MestreScreen() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-white/60">Suspeitos no Radar</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-noir-gold/10 text-noir-gold font-bold border border-noir-gold/20">
-                  {2 - interrogatoriosRodada} RESTANTES
-                </span>
               </div>
               <Button 
                 variant="ghost" 
                 onClick={() => setMostrarSuspeitos(true)}
-                disabled={interrogatoriosRodada >= 2}
                 className="!py-1.5 !px-4 text-[10px] !border-white/10"
               >
                 INTERROGAR
