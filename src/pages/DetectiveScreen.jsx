@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
-import { Button, Card, Badge } from '../components/UI'
+import { Button, Card, Badge, ProgressBar } from '../components/UI'
+import Card3D from '../components/Card3D'
+import { useState, useEffect } from 'react'
 import noirBg from '../assets/noir-bg.png'
 
 export default function DetectiveScreen() {
@@ -9,42 +10,60 @@ export default function DetectiveScreen() {
     caso, 
     rodada, 
     pistasReveladas, 
-    interrogarSuspeito,
+    eventoAtual,
+    clearEventoAtual,
     proximaRodada,
-    setScreen,
+    revelarPista,
+    interrogarSuspeito,
+    silencias,
     gameOver,
     vitoria,
-    fazerAcusacao,
+    setScreen,
     tempoRestante,
-    tick
+    tick,
+    togglePause,
+    isPaused,
+    setTempoRestante,
+    fazerAcusacao
   } = useGameStore()
-
-  const [abaAtiva, setAbaAtiva] = useState('dossie')
+  
   const [mostrarSuspeitos, setMostrarSuspeitos] = useState(false)
-  const [resultadoInterrogatorio, setResultadoInterrogatorio] = useState(null)
-  const [detalhesRevelados, setDetalhesRevelados] = useState([])
   const [mostrarAcusar, setMostrarAcusar] = useState(false)
+  const [resultadoInterrogatorio, setResultadoInterrogatorio] = useState(null)
+  const [interrogatoriosRodada, setInterrogatoriosRodada] = useState(0)
+  const [cardsVirados, setCardsVirados] = useState({})
+  const [mostrarCenaCrime, setMostrarCenaCrime] = useState(true)
+  const [mostrarDetalhesOcultos, setMostrarDetalhesOcultos] = useState(false)
+  
   const [acusacao, setAcusacao] = useState({ culpado: '', local: '', objeto: '' })
 
-  // Timer effect
   useEffect(() => {
-    const timer = setInterval(() => tick(), 1000)
+    setInterrogatoriosRodada(0)
+    setTempoRestante(300)
+  }, [rodada, setTempoRestante])
+  
+  useEffect(() => {
+    if (gameOver || isPaused) return
+    
+    const timer = setInterval(() => {
+      tick()
+    }, 1000)
+    
     return () => clearInterval(timer)
-  }, [tick])
-
-  if (!caso) return null
-
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
+  }, [gameOver, rodada, isPaused, tick])
+  
+  const formatarTempo = (segundos) => {
+    const mins = Math.floor(segundos / 60)
+    const secs = segundos % 60
     return `${mins}:${secs.toString().padStart(2, '0')}`
   }
-
+  
   const handleInterrogar = (suspeitoId) => {
     const suspeitoInfo = caso.suspeitos.find(s => s.id === suspeitoId)
     const interrogatorio = caso.interrogatorios.find(i => i.suspeitoId === suspeitoId)
     const nomeSuspeito = suspeitoInfo ? suspeitoInfo.nome : suspeitoId
     
+    // No modo Detetive, não revelamos o status 'mentira' ou 'culpado' no resultado imediato
     if (interrogatorio && interrogatorio.atitude === 'se_nega') {
       setResultadoInterrogatorio({ 
         suspeito: nomeSuspeito, 
@@ -54,409 +73,502 @@ export default function DetectiveScreen() {
       return
     }
 
-    const res = interrogarSuspeito(suspeitoId)
-    // No modo detetive, não mostramos se é mentira ou se é o culpado
+    // Chamamos a função do store para registrar o interrogatório
+    const resultadoReal = interrogarSuspeito(suspeitoId)
+    
+    // No modo solo, mostramos apenas a fala, sem os metadados de 'mentira' ou 'culpado'
     setResultadoInterrogatorio({ 
       suspeito: nomeSuspeito, 
-      pergunta: res.pergunta,
-      mensagem: res.mensagem,
+      pergunta: resultadoReal.pergunta,
+      mensagem: resultadoReal.mensagem,
       icon: '💬'
     })
-  }
-
-  const handleRevelarDetalhe = (index) => {
-    if (detalhesRevelados.includes(index)) return
-    setDetalhesRevelados([...detalhesRevelados, index])
+    
+    setInterrogatoriosRodada(interrogatoriosRodada + 1)
   }
 
   const handleConfirmarAcusacao = () => {
+    if (!acusacao.culpado || !acusacao.local || !acusacao.objeto) {
+      alert('Por favor, preencha todos os campos do relatório!')
+      return
+    }
     fazerAcusacao(acusacao)
     setMostrarAcusar(false)
   }
-
+  
+  if (!caso) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-noir-black">
+        <p className="text-white/40 uppercase tracking-widest text-xs">Nenhum caso ativo</p>
+      </div>
+    )
+  }
+  
   return (
-    <div className="relative min-h-screen bg-noir-black text-white font-sans overflow-x-hidden">
-      {/* Background */}
+    <div className="relative min-h-screen pb-32 bg-noir-black text-white selection:bg-noir-gold selection:text-noir-black">
+      {/* Background with overlay */}
       <div 
-        className="fixed inset-0 z-0 bg-cover bg-center opacity-40"
+        className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${noirBg})` }}
-      />
-      <div className="fixed inset-0 z-0 bg-gradient-to-b from-noir-black/90 via-noir-black/40 to-noir-black/90" />
+      >
+        <div className="absolute inset-0 bg-noir-black/90 backdrop-blur-[1px]" />
+      </div>
 
-      {/* Header Estilizado */}
-      <header className="relative z-10 p-6 border-b border-white/5 backdrop-blur-md bg-noir-black/40 sticky top-0">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-[0.4em] text-noir-gold font-bold mb-1">Status da Investigação</span>
-            <h1 className="text-xl font-bold tracking-tight text-white/90" style={{ fontFamily: 'var(--font-serif)' }}>
-              {caso.titulo}
-            </h1>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="relative z-10 max-w-2xl mx-auto"
+      >
+        {/* Sticky Header */}
+        <div className="sticky top-0 z-30 pt-4 pb-2 px-6 backdrop-blur-md bg-noir-black/60 border-b border-noir-gold/20">
+          <div className="flex items-center justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-noir-gold font-bold tracking-[0.3em] uppercase opacity-60">Modo Investigação Solo</span>
+              <h1 className="text-lg font-bold tracking-widest text-white" style={{ fontFamily: 'var(--font-serif)' }}>{caso.titulo}</h1>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 bg-noir-black/80 border border-white/5 rounded-full px-3 py-1.5 shadow-inner">
+                <span className="text-xs text-white/40">⏳</span>
+                <span className={`text-sm font-mono font-bold ${tempoRestante <= 30 ? 'text-accent-red animate-pulse' : 'text-noir-gold'}`}>
+                  {formatarTempo(tempoRestante)}
+                </span>
+                <button 
+                  onClick={togglePause}
+                  className="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+                >
+                  <span className="text-[8px]">{isPaused ? '▶' : '||'}</span>
+                </button>
+              </div>
+              <div className="bg-noir-gold text-noir-black text-[10px] font-black px-3 py-1.5 rounded-sm tracking-tighter">
+                RODADA {rodada}
+              </div>
+            </div>
           </div>
-          
-          <div className="flex items-center gap-6">
-            <div className="text-right">
-              <span className="text-[10px] uppercase tracking-widest text-white/30 block mb-0.5">Tempo</span>
-              <span className={`font-mono text-lg font-bold ${tempoRestante < 60 ? 'text-red-500 animate-pulse' : 'text-noir-gold'}`}>
-                {formatTime(tempoRestante)}
+          <div className="mt-3">
+            <ProgressBar 
+              current={rodada} 
+              max={caso.rodadasMax} 
+              variant="gold" 
+              className="h-1 opacity-40"
+            />
+          </div>
+        </div>
+
+        <div className="p-6 space-y-8">
+          {/* Resumo do Caso */}
+          <section>
+            <Card variant="glass" className="p-6 border-l-4 border-l-noir-gold/50">
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-noir-gold mb-3">O Mistério</h3>
+              <p className="text-sm leading-relaxed text-white/70 text-justify italic" style={{ fontFamily: 'var(--font-serif)' }}>
+                "{caso.resumo}"
+              </p>
+            </Card>
+          </section>
+
+          {/* Cena do Crime */}
+          {caso.cenaCrime && (
+            <section>
+              <Card variant="glass" className="overflow-hidden border border-white/5">
+                <button
+                  onClick={() => setMostrarCenaCrime(!mostrarCenaCrime)}
+                  className="w-full p-4 flex items-center justify-between group"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-lg opacity-50 group-hover:opacity-100 transition-opacity">📍</span>
+                    <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-white/60 group-hover:text-noir-gold transition-colors">Cena do Crime</h3>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-white/30 uppercase tracking-widest">{caso.local}</span>
+                    <span className={`text-xs text-noir-gold transition-transform duration-300 ${mostrarCenaCrime ? 'rotate-180' : ''}`}>▼</span>
+                  </div>
+                </button>
+                
+                <AnimatePresence>
+                  {mostrarCenaCrime && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="px-4 pb-4 overflow-hidden"
+                    >
+                      <div className="p-4 bg-noir-black/40 rounded border border-white/5">
+                        {/* Imagem */}
+                        {caso.imagemUrl && (
+                          <div className="mb-6 space-y-3">
+                            <div className="relative group overflow-hidden rounded-sm border border-noir-gold/20 aspect-video bg-noir-black flex items-center justify-center">
+                              <img 
+                                src={caso.imagemUrl}
+                                alt="Cena do Crime"
+                                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-noir-black/80 to-transparent pointer-events-none" />
+                            </div>
+                          </div>
+                        )}
+
+                        <p className="text-sm leading-relaxed text-white/60 mb-6 italic border-l-2 border-noir-gold/30 pl-4">
+                          "{caso.cenaCrime.descricaoGeral}"
+                        </p>
+                        
+                        <div className="pt-4 border-t border-white/5">
+                          <button 
+                            onClick={() => setMostrarDetalhesOcultos(!mostrarDetalhesOcultos)}
+                            className="text-[10px] font-bold uppercase tracking-[0.2em] py-2 px-4 rounded border border-noir-gold/20 hover:bg-noir-gold/5 transition-all text-noir-gold"
+                          >
+                            {mostrarDetalhesOcultos ? 'Ocultar Pistas Locais' : '👁️ Investigar Detalhes'}
+                          </button>
+                          
+                          {mostrarDetalhesOcultos && (
+                            <motion.ul 
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              className="space-y-3 mt-4"
+                            >
+                              {caso.cenaCrime.detalhesOcultos.map((detalhe, i) => (
+                                <li key={i} className="text-xs flex gap-3 text-white/40 leading-relaxed">
+                                  <span className="text-noir-gold/50">•</span> {detalhe}
+                                </li>
+                              ))}
+                            </motion.ul>
+                          )}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Card>
+            </section>
+          )}
+
+          {/* Suspeitos Section */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-white/60">Interrogatórios</h3>
+              </div>
+              <Button 
+                variant="ghost" 
+                onClick={() => setMostrarSuspeitos(true)}
+                className="!py-1.5 !px-4 text-[10px] !border-white/10"
+              >
+                INTERROGAR
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {caso.suspeitos.map((s) => (
+                <div 
+                  key={s.id} 
+                  className="px-3 py-2 rounded bg-noir-black/60 border border-white/5 text-[11px] text-white/40 font-medium tracking-wide flex items-center gap-2"
+                >
+                  <div className="w-1 h-1 rounded-full bg-white/20" />
+                  {s.nome}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Pistas (The Cards) */}
+          <section className="pt-4">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-noir-gold">Dossiê de Pistas</h3>
+              <span className="text-[10px] font-bold text-white/20 tracking-[0.2em]">
+                {pistasReveladas.length} / {caso.pistas.length} COLETADAS
               </span>
             </div>
-            <div className="h-10 w-px bg-white/10" />
-            <div className="text-right">
-              <span className="text-[10px] uppercase tracking-widest text-white/30 block mb-0.5">Rodada</span>
-              <span className="text-xl font-bold text-white">{rodada}/{caso.rodadasMax}</span>
+            
+            <div className="space-y-8">
+              {caso.pistas.slice(0, pistasReveladas.length + 1).map((pista, idx) => (
+                <motion.div
+                  key={pista.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.1 }}
+                >
+                  <Card3D
+                    isFlipped={cardsVirados[pista.id] || idx < pistasReveladas.length}
+                    onFlip={() => {
+                      if (!cardsVirados[pista.id] && idx === pistasReveladas.length) {
+                        revelarPista()
+                        setTimeout(() => {
+                          if (rodada < caso.rodadasMax) {
+                            proximaRodada()
+                          }
+                        }, 500)
+                      }
+                      setCardsVirados(prev => ({
+                        ...prev,
+                        [pista.id]: !prev[pista.id]
+                      }))
+                    }}
+                    className={idx > pistasReveladas.length ? 'opacity-30 grayscale pointer-events-none' : ''}
+                  >
+                    <div className="h-full flex flex-col p-2">
+                      <div className="flex items-center justify-between mb-6 pb-2 border-b border-noir-gold/20">
+                        <span className="text-[11px] font-black uppercase tracking-[0.4em] text-noir-gold">Pista #{idx + 1}</span>
+                        <div className="w-1.5 h-1.5 rounded-full bg-noir-gold shadow-[0_0_8px_rgba(184,155,114,0.6)]" />
+                      </div>
+                      <div className="flex-1 flex items-center justify-center">
+                        <p className="text-xl sm:text-2xl leading-relaxed text-white/90 text-center px-4" style={{ fontFamily: 'var(--font-serif)' }}>
+                          {pista.texto}
+                        </p>
+                      </div>
+                    </div>
+                  </Card3D>
+                </motion.div>
+              ))}
             </div>
+          </section>
+        </div>
+        
+        {/* Footer Actions */}
+        <div className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-noir-black via-noir-black/95 to-transparent z-40">
+          <div className="max-w-2xl mx-auto flex gap-4">
+            <Button 
+              variant="ghost" 
+              onClick={() => setScreen('home')}
+              className="flex-1 !border-white/10"
+            >
+              Interromper
+              </Button>
+            <Button 
+              variant="noir" 
+              onClick={() => setMostrarAcusar(true)}
+              className="flex-[2] !shadow-2xl shadow-noir-gold/20"
+            >
+              RESOLVER CASO
+            </Button>
           </div>
         </div>
-      </header>
 
-      <main className="relative z-10 max-w-4xl mx-auto p-6 pb-32">
-        {/* Abas de Navegação */}
-        <div className="flex gap-1 mb-8 bg-white/5 p-1 rounded-xl border border-white/5">
-          {[
-            { id: 'dossie', label: 'Dossiê', icon: '📁' },
-            { id: 'evidencias', label: 'Evidências', icon: '📸' },
-            { id: 'suspeitos', label: 'Suspeitos', icon: '👥' },
-            { id: 'pistas', label: 'Pistas', icon: '🔍' }
-          ].map(aba => (
-            <button
-              key={aba.id}
-              onClick={() => setAbaAtiva(aba.id)}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg text-[10px] uppercase tracking-widest font-bold transition-all ${
-                abaAtiva === aba.id 
-                  ? 'bg-noir-gold text-noir-black shadow-lg shadow-noir-gold/20' 
-                  : 'text-white/40 hover:text-white/60 hover:bg-white/5'
-              }`}
-            >
-              <span>{aba.icon}</span>
-              <span className="hidden sm:inline">{aba.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Conteúdo Dinâmico das Abas */}
-        <AnimatePresence mode="wait">
-          {abaAtiva === 'dossie' && (
+        {/* Modals */}
+        <AnimatePresence>
+          {/* Suspeitos Modal */}
+          {mostrarSuspeitos && (
             <motion.div
-              key="dossie"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="space-y-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-noir-black/90 backdrop-blur-sm flex items-center justify-center p-6 z-[60]"
+              onClick={() => setMostrarSuspeitos(false)}
             >
-              <Card variant="glass" className="p-8 border-l-4 border-l-noir-gold/50">
-                <Badge variant="outline" className="mb-4 border-noir-gold/30 text-noir-gold">Resumo do Caso</Badge>
-                <p className="text-lg leading-relaxed text-white/80 italic font-serif">
-                  "{caso.resumo}"
-                </p>
-              </Card>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                <Card variant="glass" className="p-6">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-4 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-noir-gold" />
-                    Descrição da Cena
-                  </h3>
-                  <div className="space-y-4 text-sm text-white/70 leading-relaxed">
-                    {caso.cenaCrime.descricaoGeral.split('\n\n').map((p, i) => (
-                      <p key={i}>{p}</p>
-                    ))}
+              <motion.div
+                initial={{ scale: 0.9, y: 20 }}
+                animate={{ scale: 1, y: 0 }}
+                className="w-full max-w-md"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Card variant="glass" className="p-0 overflow-hidden">
+                  <header className="p-6 border-b border-white/5 flex justify-between items-center">
+                    <h3 className="font-bold text-noir-gold text-xs uppercase tracking-[0.3em]">Interrogar</h3>
+                    <button onClick={() => setMostrarSuspeitos(false)} className="text-white/20 hover:text-white/60 transition-colors">✕</button>
+                  </header>
+                  <div className="p-4 space-y-2 max-h-[60vh] overflow-y-auto scrollbar-hide">
+                    {caso.suspeitos.map((s) => {
+                      const silenciado = silencias.includes(s.id)
+                      return (
+                        <button
+                          key={s.id}
+                          onClick={() => {
+                            handleInterrogar(s.id)
+                            setMostrarSuspeitos(false)
+                          }}
+                          disabled={silenciado}
+                          className={`w-full text-left p-4 rounded border transition-all flex items-center justify-between ${
+                            silenciado 
+                              ? 'bg-white/5 border-transparent opacity-40 cursor-not-allowed'
+                              : 'bg-white/5 border-white/5 hover:border-noir-gold/40 hover:bg-white/10'
+                          }`}
+                        >
+                          <div>
+                            <span className="font-bold text-sm tracking-wide block mb-1">{s.nome}</span>
+                            <span className="text-[10px] text-white/40 uppercase tracking-widest">{s.profissao}</span>
+                          </div>
+                        </button>
+                      )
+                    })}
                   </div>
                 </Card>
+              </motion.div>
+            </motion.div>
+          )}
 
-                <Card variant="glass" className="p-6">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-4 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                    Detalhes Ocultos
-                  </h3>
-                  <div className="space-y-3">
-                    {caso.cenaCrime.detalhesOcultos.map((detalhe, i) => (
-                      <div 
-                        key={i}
-                        className={`p-3 rounded-lg border transition-all ${
-                          detalhesRevelados.includes(i)
-                            ? 'bg-white/5 border-white/10'
-                            : 'bg-noir-black/40 border-dashed border-white/10'
-                        }`}
-                      >
-                        {detalhesRevelados.includes(i) ? (
-                          <p className="text-xs text-white/80">{detalhe}</p>
-                        ) : (
-                          <button 
-                            onClick={() => handleRevelarDetalhe(i)}
-                            className="w-full text-center py-1 text-[10px] text-white/30 hover:text-white/50 uppercase tracking-widest flex items-center justify-center gap-2"
-                          >
-                            <span>🔒</span> Investigar Detalhe
-                          </button>
-                        )}
+          {/* Resultado Interrogatório */}
+          {resultadoInterrogatorio && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-noir-black/95 backdrop-blur-md flex items-center justify-center p-6 z-[70]"
+              onClick={() => setResultadoInterrogatorio(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.9 }}
+                animate={{ scale: 1 }}
+                className="w-full max-w-sm text-center"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="mb-6">
+                  <div className="w-20 h-20 rounded-full bg-noir-gold/10 border border-noir-gold/20 flex items-center justify-center mx-auto mb-4">
+                    <span className="text-4xl">{resultadoInterrogatorio.icon || '💬'}</span>
+                  </div>
+                  <h3 className="text-xl font-bold text-noir-gold mb-2">{resultadoInterrogatorio.suspeito}</h3>
+                </div>
+                
+                <div className="space-y-4 mb-8">
+                  {resultadoInterrogatorio.pergunta && (
+                    <div className="text-left">
+                      <span className="text-[10px] text-noir-gold/50 uppercase tracking-widest font-bold block mb-1">Interrogatório:</span>
+                      <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
+                        <p className="text-xs text-white/80">
+                          — {resultadoInterrogatorio.pergunta}
+                        </p>
                       </div>
-                    ))}
+                    </div>
+                  )}
+                  
+                  <div className="text-left">
+                    <span className="text-[10px] text-noir-gold/50 uppercase tracking-widest font-bold block mb-1">Resposta:</span>
+                    <Card variant="glass" className="p-5 relative overflow-hidden border-noir-gold/20">
+                      <p className="text-sm leading-relaxed text-white/90 italic relative z-10">
+                        "{resultadoInterrogatorio.mensagem}"
+                      </p>
+                    </Card>
+                  </div>
+                </div>
+                
+                <Button variant="noir" onClick={() => setResultadoInterrogatorio(null)} className="w-full">OK</Button>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* Acusar Modal */}
+          {mostrarAcusar && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-noir-black/98 backdrop-blur-xl flex items-center justify-center p-6 z-[100]"
+              onClick={() => setMostrarAcusar(false)}
+            >
+              <motion.div 
+                initial={{ scale: 0.9 }}
+                animate={{ scale: 1 }}
+                className="w-full max-w-md space-y-8"
+                onClick={e => e.stopPropagation()}
+              >
+                <header className="text-center">
+                  <h2 className="text-2xl font-bold text-noir-gold mb-2" style={{ fontFamily: 'var(--font-serif)' }}>Relatório Final</h2>
+                  <p className="text-white/40 text-[10px] uppercase tracking-widest">Preencha o veredito para fechar o caso</p>
+                </header>
+
+                <div className="space-y-6">
+                  <div>
+                    <label className="text-[10px] text-white/40 uppercase tracking-widest block mb-2">Quem é o Culpado?</label>
+                    <select 
+                      className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-sm text-white focus:border-noir-gold outline-none"
+                      value={acusacao.culpado}
+                      onChange={e => setAcusacao({...acusacao, culpado: e.target.value})}
+                    >
+                      <option value="">Selecione um suspeito...</option>
+                      {caso.suspeitos.map(s => <option key={s.id} value={s.nome}>{s.nome}</option>)}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] text-white/40 uppercase tracking-widest block mb-2">Qual foi o Local?</label>
+                    <select 
+                      className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-sm text-white focus:border-noir-gold outline-none"
+                      value={acusacao.local}
+                      onChange={e => setAcusacao({...acusacao, local: e.target.value})}
+                    >
+                      <option value="">Selecione o local...</option>
+                      {caso.locais.map(l => <option key={l} value={l}>{l}</option>)}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] text-white/40 uppercase tracking-widest block mb-2">Qual foi a Arma/Objeto?</label>
+                    <select 
+                      className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-sm text-white focus:border-noir-gold outline-none"
+                      value={acusacao.objeto}
+                      onChange={e => setAcusacao({...acusacao, objeto: e.target.value})}
+                    >
+                      <option value="">Selecione o objeto...</option>
+                      {caso.objetos.map(o => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <Button variant="ghost" className="flex-1" onClick={() => setMostrarAcusar(false)}>Cancelar</Button>
+                  <Button variant="noir" className="flex-1" onClick={handleConfirmarAcusacao}>Confirmar</Button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* Fim de Jogo */}
+          {gameOver && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="fixed inset-0 bg-noir-black z-[110] flex items-center justify-center p-6"
+            >
+              <div className="max-w-md w-full text-center space-y-8">
+                <motion.div
+                  initial={{ scale: 0.5, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className={`text-6xl ${vitoria ? 'text-green-500' : 'text-red-500'}`}
+                >
+                  {vitoria ? '🏆' : '💀'}
+                </motion.div>
+                
+                <div>
+                  <h2 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'var(--font-serif)' }}>
+                    {vitoria ? 'Caso Encerrado' : 'Justiça Falhou'}
+                  </h2>
+                  <p className="text-white/40 uppercase tracking-[0.3em] text-[10px]">
+                    {vitoria ? 'O culpado está atrás das grades' : 'O criminoso escapou pela noite'}
+                  </p>
+                </div>
+
+                <Card variant="glass" className="p-6 text-left border-noir-gold/20">
+                  <h4 className="text-noir-gold text-xs font-bold uppercase mb-4">A Verdade:</h4>
+                  <div className="space-y-3 text-sm">
+                    <p><span className="text-white/40">Culpado:</span> {caso.culpado}</p>
+                    <p><span className="text-white/40">Local:</span> {caso.local}</p>
+                    <p><span className="text-white/40">Objeto:</span> {caso.objeto}</p>
+                    <p className="mt-4 italic text-white/60">"{caso.motivo}"</p>
                   </div>
                 </Card>
+
+                <Button variant="noir" className="w-full py-4" onClick={() => window.location.reload()}>
+                  VOLTAR AO MENU
+                </Button>
               </div>
             </motion.div>
           )}
 
-          {abaAtiva === 'evidencias' && (
+          {/* Eventos */}
+          {eventoAtual && (
             <motion.div
-              key="evidencias"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="space-y-6"
-            >
-              <Card variant="glass" className="p-4 overflow-hidden border-noir-gold/20">
-                <div className="relative aspect-square md:aspect-video rounded-lg overflow-hidden bg-black flex items-center justify-center border border-white/5">
-                  {caso.imagemUrl ? (
-                    <img 
-                      src={caso.imagemUrl} 
-                      alt="Cena do Crime" 
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="text-center p-12">
-                      <span className="text-4xl block mb-4">🕵️‍♂️</span>
-                      <p className="text-white/40 text-sm italic">Buscando evidências fotográficas...</p>
-                    </div>
-                  )}
-                  <div className="absolute top-4 left-4">
-                    <Badge className="bg-noir-black/80 backdrop-blur-md border-white/10 text-white/60">EVIDÊNCIA #001</Badge>
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-          )}
-
-          {abaAtiva === 'suspeitos' && (
-            <motion.div
-              key="suspeitos"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-4"
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-noir-black/95 backdrop-blur-md flex items-center justify-center p-6 z-[300]"
             >
-              {caso.suspeitos.map((sus) => (
-                <Card 
-                  key={sus.id} 
-                  variant="glass" 
-                  className="p-4 flex items-center justify-between group hover:border-noir-gold/30 transition-all"
-                >
-                  <div>
-                    <h4 className="font-bold text-white/90">{sus.nome}</h4>
-                    <p className="text-[10px] uppercase tracking-widest text-white/40">{sus.profissao}</p>
-                  </div>
-                  <Button 
-                    variant="ghost" 
-                    size="sm"
-                    className="!py-1 !px-3 text-[10px]"
-                    onClick={() => handleInterrogar(sus.id)}
-                  >
-                    INTERROGAR
-                  </Button>
+              <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="w-full max-w-sm">
+                <Card variant="glass" className="p-8 text-center border-t-4 border-t-noir-gold">
+                  <h3 className="font-bold text-lg mb-4 text-noir-gold uppercase tracking-[0.3em]">REVELAÇÃO</h3>
+                  <p className="text-sm leading-relaxed text-white/70 italic mb-8">"{eventoAtual.texto}"</p>
+                  <Button variant="noir" onClick={clearEventoAtual} className="w-full">PROSSEGUIR</Button>
                 </Card>
-              ))}
-            </motion.div>
-          )}
-
-          {abaAtiva === 'pistas' && (
-            <motion.div
-              key="pistas"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="space-y-4"
-            >
-              {pistasReveladas.length === 0 ? (
-                <Card variant="glass" className="p-12 text-center">
-                  <p className="text-white/30 italic text-sm">Nenhuma pista concreta foi encontrada até agora...</p>
-                </Card>
-              ) : (
-                pistasReveladas.map((pista, i) => (
-                  <motion.div
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    key={i}
-                  >
-                    <Card variant="glass" className="p-4 border-l-2 border-l-noir-gold/30 flex gap-4 items-start">
-                      <span className="text-noir-gold font-mono text-xs pt-1">{String(i + 1).padStart(2, '0')}</span>
-                      <p className="text-sm text-white/80 leading-relaxed">{pista}</p>
-                    </Card>
-                  </motion.div>
-                ))
-              )}
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
-      </main>
-
-      {/* Footer Fixo */}
-      <footer className="fixed bottom-0 left-0 right-0 p-6 z-30 pointer-events-none">
-        <div className="max-w-4xl mx-auto flex gap-4 pointer-events-auto">
-          <Button
-            variant="ghost"
-            className="flex-1 bg-noir-black/80 backdrop-blur-md"
-            onClick={() => setScreen('home')}
-          >
-            Sair
-          </Button>
-          
-          <Button
-            variant="noir"
-            className="flex-1 shadow-2xl"
-            onClick={() => setMostrarAcusar(true)}
-          >
-            RESOLVER CASO
-          </Button>
-
-          <Button
-            variant="ghost"
-            className="flex-1 bg-white/5 backdrop-blur-md"
-            onClick={proximaRodada}
-          >
-            PRÓX. RODADA
-          </Button>
-        </div>
-      </footer>
-
-      {/* Modal de Interrogatório */}
-      <AnimatePresence>
-        {resultadoInterrogatorio && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-noir-black/95 backdrop-blur-md flex items-center justify-center p-6 z-[100]"
-            onClick={() => setResultadoInterrogatorio(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              className="w-full max-w-sm"
-              onClick={e => e.stopPropagation()}
-            >
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 rounded-full bg-noir-gold/10 border border-noir-gold/20 flex items-center justify-center mx-auto mb-3">
-                  <span className="text-3xl">{resultadoInterrogatorio.icon}</span>
-                </div>
-                <h3 className="text-lg font-bold text-noir-gold uppercase tracking-widest">{resultadoInterrogatorio.suspeito}</h3>
-              </div>
-
-              <div className="space-y-4 mb-6">
-                {resultadoInterrogatorio.pergunta && (
-                  <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-                    <p className="text-xs text-white/60 italic">— {resultadoInterrogatorio.pergunta}</p>
-                  </div>
-                )}
-                <Card variant="glass" className="p-5 border-noir-gold/20">
-                  <p className="text-sm leading-relaxed text-white/90">
-                    "{resultadoInterrogatorio.mensagem}"
-                  </p>
-                </Card>
-              </div>
-
-              <Button variant="noir" className="w-full" onClick={() => setResultadoInterrogatorio(null)}>OK</Button>
-            </motion.div>
-          </motion.div>
-        )}
-
-        {/* Modal de Acusação */}
-        {mostrarAcusar && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-noir-black/98 backdrop-blur-xl flex items-center justify-center p-6 z-[100]"
-          >
-            <div className="w-full max-w-md space-y-8">
-              <header className="text-center">
-                <h2 className="text-2xl font-bold text-noir-gold mb-2" style={{ fontFamily: 'var(--font-serif)' }}>Relatório Final</h2>
-                <p className="text-white/40 text-[10px] uppercase tracking-widest">Identifique os responsáveis para fechar o caso</p>
-              </header>
-
-              <div className="space-y-6">
-                <div>
-                  <label className="text-[10px] text-white/40 uppercase tracking-widest block mb-2">Quem é o Culpado?</label>
-                  <select 
-                    className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-sm text-white focus:border-noir-gold outline-none"
-                    value={acusacao.culpado}
-                    onChange={e => setAcusacao({...acusacao, culpado: e.target.value})}
-                  >
-                    <option value="">Selecione um suspeito...</option>
-                    {caso.suspeitos.map(s => <option key={s.id} value={s.nome}>{s.nome}</option>)}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] text-white/40 uppercase tracking-widest block mb-2">Qual foi o Local?</label>
-                  <select 
-                    className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-sm text-white focus:border-noir-gold outline-none"
-                    value={acusacao.local}
-                    onChange={e => setAcusacao({...acusacao, local: e.target.value})}
-                  >
-                    <option value="">Selecione o local...</option>
-                    {caso.locais.map(l => <option key={l} value={l}>{l}</option>)}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] text-white/40 uppercase tracking-widest block mb-2">Qual foi a Arma/Objeto?</label>
-                  <select 
-                    className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-sm text-white focus:border-noir-gold outline-none"
-                    value={acusacao.objeto}
-                    onChange={e => setAcusacao({...acusacao, objeto: e.target.value})}
-                  >
-                    <option value="">Selecione o objeto...</option>
-                    {caso.objetos.map(o => <option key={o} value={o}>{o}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <Button variant="ghost" className="flex-1" onClick={() => setMostrarAcusar(false)}>Cancelar</Button>
-                <Button variant="noir" className="flex-1" onClick={handleConfirmarAcusacao}>Confirmar</Button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Tela de Fim de Jogo */}
-        {gameOver && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="fixed inset-0 bg-noir-black z-[110] flex items-center justify-center p-6"
-          >
-            <div className="max-w-md w-full text-center space-y-8">
-              <motion.div
-                initial={{ scale: 0.5, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className={`text-6xl ${vitoria ? 'text-green-500' : 'text-red-500'}`}
-              >
-                {vitoria ? '🏆' : '💀'}
-              </motion.div>
-              
-              <div>
-                <h2 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'var(--font-serif)' }}>
-                  {vitoria ? 'Caso Encerrado' : 'Justiça Falhou'}
-                </h2>
-                <p className="text-white/40 uppercase tracking-[0.3em] text-[10px]">
-                  {vitoria ? 'O culpado está atrás das grades' : 'O assassino escapou pela noite'}
-                </p>
-              </div>
-
-              <Card variant="glass" className="p-6 text-left border-noir-gold/20">
-                <h4 className="text-noir-gold text-xs font-bold uppercase mb-4">A Verdade Revelada:</h4>
-                <div className="space-y-3 text-sm">
-                  <p><span className="text-white/40">Culpado:</span> {caso.culpado}</p>
-                  <p><span className="text-white/40">Motivo:</span> {caso.motivo}</p>
-                  <p><span className="text-white/40">O que aconteceu:</span> {caso.resumo}</p>
-                </div>
-              </Card>
-
-              <Button variant="noir" className="w-full py-4" onClick={() => window.location.reload()}>
-                VOLTAR AO MENU
-              </Button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      </motion.div>
     </div>
   )
 }
