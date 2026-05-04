@@ -8,8 +8,8 @@ Crie um caso para o jogo "Caso Oculto" em formato JSON EXATO (sem markdown, sem 
 Requisitos do JSON:
 - id: formato "caso-XXX" (número sequencial)
 - titulo: título chamativo em português
-- categoria: uma das opções ["assassinato", "sequestro", "roubo", "misterio", "engano"]
-- nivel: uma das opções ["facil", "medio", "dificil", "extremo"]
+- categoria: categoria do crime (ex: assassinato, sequestro, terror, etc.)
+- nivel: nível de dificuldade (facil, medio, dificil, extremo)
 - resumo: 2-3 frases contando a história (em português)
 - crime: tipo do crime
 - culpado: nome completo do culpado (deve ser o primeiro na lista de suspeitos)
@@ -132,7 +132,22 @@ Exemplo de saída esperada:
   "accusationsMax": 3
 }
 
-Agora gere um caso ORIGINAL e CRIATIVO com ID "caso-${numeroCaso.toString().padStart(3, '0')}" seguindo exatamente este formato.`
+  const niveis = ['facil', 'medio', 'dificil', 'extremo']
+  const categoriasBase = ['assassinato', 'sequestro', 'roubo', 'misterio', 'engano', 'terror', 'espionagem']
+  
+  const nivelSorteado = niveis[Math.floor(Math.random() * niveis.length)]
+  const categoriaSorteada = Math.random() > 0.2 
+    ? categoriasBase[Math.floor(Math.random() * categoriasBase.length)]
+    : 'uma nova categoria criativa de sua escolha'
+
+  const promptFinal = `${MODELO_CASO}
+  
+  INSTRUÇÃO ADICIONAL:
+  - Categoria do caso: ${categoriaSorteada}
+  - Nível de dificuldade: ${nivelSorteado}
+  - ID do caso: caso-${numeroCaso.toString().padStart(3, '0')}
+
+  Crie um caso TOTALMENTE ORIGINAL, ÚNICO e IMPACTANTE seguindo estas diretrizes.`
 
   try {
     const response = await fetch(DEEPSEEK_API_URL, {
@@ -150,13 +165,14 @@ Agora gere um caso ORIGINAL e CRIATIVO com ID "caso-${numeroCaso.toString().padS
           },
           {
             role: 'user',
-            content: prompt
+            content: promptFinal
           }
         ],
-        temperature: 0.9,
+        temperature: 1.0,
         max_tokens: 5000
       })
     })
+
 
     if (!response.ok) {
       const errorData = await response.json()
