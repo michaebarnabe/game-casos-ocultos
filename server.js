@@ -1,26 +1,29 @@
 import express from 'express'
 import cors from 'cors'
-import fs from 'fs'
-import path from 'path'
+import { createClient } from '@vercel/kv/rest'
 import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+const kv = createClient({
+  url: process.env.KV_REST_API_URL,
+  token: process.env.KV_REST_API_TOKEN,
+})
 
 const app = express()
 app.use(cors())
 app.use(express.json())
 
-app.post('/api/salvar-caso', (req, res) => {
+app.post('/api/salvar-caso', async (req, res) => {
   try {
     const caso = req.body
-    const fileName = caso.arquivoNome || `${caso.id}.json`
-    const filePath = path.join(__dirname, 'src', 'cases', fileName)
+    const key = caso.arquivoNome || caso.id
     
     const { arquivoNome, ...casoSemArquivoNome } = caso
     
-    fs.writeFileSync(filePath, JSON.stringify(casoSemArquivoNome, null, 2), 'utf-8')
+    await kv.set(`caso:${key}`, casoSemArquivoNome)
     
-    res.json({ success: true, message: `Caso ${fileName} salvo com sucesso!` })
+    res.json({ success: true, message: `Caso ${key} salvo com sucesso!` })
   } catch (error) {
     console.error('Erro ao salvar caso:', error)
     res.status(500).json({ success: false, error: error.message })

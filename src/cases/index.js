@@ -1,10 +1,3 @@
-const casosModules = import.meta.glob('./*.json', { eager: true })
-
-const todosOsCasos = Object.values(casosModules)
-  .map(m => m.default || m)
-  .filter(c => c && c.id)
-  .sort((a, b) => a.id.localeCompare(b.id))
-
 const categorias = [
   { id: 'todos', nome: 'Todos', emoji: '🎭' },
   { id: 'assassinato', nome: 'Assassinato', emoji: '🔪' },
@@ -14,23 +7,49 @@ const categorias = [
   { id: 'engano', nome: 'Engano', emoji: '🎭' },
 ]
 
-export const casosDisponiveis = todosOsCasos.map(caso => ({
-  id: caso.id,
-  titulo: caso.titulo,
-  categoria: caso.categoria,
-  nivel: caso.nivel,
-  resumo: caso.resumo
-}))
+let casosCache = null
 
-export function carregarCaso(id) {
-  return todosOsCasos.find(c => c.id === id) || null
+export async function fetchCasos() {
+  if (casosCache) return casosCache
+  
+  try {
+    const response = await fetch('/api/listar-casos')
+    if (!response.ok) throw new Error('Falha ao buscar casos')
+    casosCache = await response.json()
+    return casosCache
+  } catch (error) {
+    console.error('Erro ao buscar casos do R2:', error)
+    return []
+  }
 }
 
-export function listarCasos(categoria = 'todos') {
+export async function listarCasos(categoria = 'todos') {
+  const casos = await fetchCasos()
+  
   if (categoria === 'todos') {
-    return casosDisponiveis
+    return casos.map(caso => ({
+      id: caso.id,
+      titulo: caso.titulo,
+      categoria: caso.categoria,
+      nivel: caso.nivel,
+      resumo: caso.resumo
+    }))
   }
-  return casosDisponiveis.filter(c => c.categoria === categoria)
+  
+  return casos
+    .filter(c => c.categoria === categoria)
+    .map(caso => ({
+      id: caso.id,
+      titulo: caso.titulo,
+      categoria: caso.categoria,
+      nivel: caso.nivel,
+      resumo: caso.resumo
+    }))
+}
+
+export async function carregarCaso(id) {
+  const casos = await fetchCasos()
+  return casos.find(c => c.id === id) || null
 }
 
 export { categorias }

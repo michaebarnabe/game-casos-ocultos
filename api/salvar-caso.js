@@ -1,27 +1,19 @@
-import fs from 'fs'
-import path from 'path'
+import { uploadJSON } from './utils/r2Client'
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'Método não permitido' })
   }
 
   try {
     const caso = req.body
-    const fileName = `${caso.id}.json`
+    const key = caso.arquivoNome || `${caso.id}.json`
     
-    const casesDir = path.join(process.cwd(), 'src', 'cases')
+    await uploadJSON(`casos/${key}`, caso)
     
-    if (!fs.existsSync(casesDir)) {
-      fs.mkdirSync(casesDir, { recursive: true })
-    }
-    
-    const filePath = path.join(casesDir, fileName)
-    fs.writeFileSync(filePath, JSON.stringify(caso, null, 2), 'utf-8')
-    
-    res.json({ success: true, message: `Caso ${caso.id} salvo com sucesso!` })
+    res.json({ success: true, message: `Caso ${key} salvo no R2!` })
   } catch (error) {
-    console.error('Erro ao salvar caso:', error)
+    console.error('Erro ao salvar:', error)
     res.status(500).json({ success: false, error: error.message })
   }
 }

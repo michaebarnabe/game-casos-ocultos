@@ -44,8 +44,8 @@ export const useGameStore = create(
         config: { ...state.config, ...config }
       })),
       
-      criarNovoJogo: (casoId) => {
-        const novoCaso = carregarCaso(casoId)
+      criarNovoJogo: async (casoId) => {
+        const novoCaso = await carregarCaso(casoId)
         if (!novoCaso) return
         
         const pistasInicial = novoCaso.pistas.map(p => ({ ...p, revelada: false }))

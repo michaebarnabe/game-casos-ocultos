@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { Button } from '../components/UI'
-import { listarCasos, categorias, carregarCaso } from '../cases'
+import { listarCasos, categorias } from '../cases'
 import { gerarCasoDeepSeek } from '../utils/geradorAI'
 
 export default function NewGameScreen() {
@@ -11,17 +11,22 @@ export default function NewGameScreen() {
   const [categoriaSelecionada, setCategoriaSelecionada] = useState('todos')
   const [loading, setLoading] = useState(false)
   const [gerando, setGerando] = useState(false)
+  const [casosFiltrados, setCasosFiltrados] = useState([])
   
-  const casosFiltrados = listarCasos(categoriaSelecionada)
+  useEffect(() => {
+    async function loadCasos() {
+      const casos = await listarCasos(categoriaSelecionada)
+      setCasosFiltrados(casos)
+    }
+    loadCasos()
+  }, [categoriaSelecionada])
   
-  const handleIniciar = () => {
+  const handleIniciar = async () => {
     if (!casoSelecionado) return
     
     setLoading(true)
-    setTimeout(() => {
-      criarNovoJogo(casoSelecionado.id)
-      setLoading(false)
-    }, 300)
+    await criarNovoJogo(casoSelecionado.id)
+    setLoading(false)
   }
   
   const getNivelColor = (nivel) => {
@@ -37,12 +42,12 @@ export default function NewGameScreen() {
 const handleGerarCaso = async () => {
     setGerando(true)
     try {
-      const casosExistentes = listarCasos()
+      const casosExistentes = await listarCasos()
       const numero = casosExistentes.length + 1
-      const novoCaso = await gerarCasoDeepSeek(numero)
+      await gerarCasoDeepSeek(numero)
       
-      await new Promise(resolve => setTimeout(resolve, 500))
-      window.location.reload()
+      const casosAtualizados = await listarCasos()
+      setCasosFiltrados(casosAtualizados)
     } catch (error) {
       console.error('Erro completo:', error)
       alert(`Erro: ${error.message || error.toString()}`)
