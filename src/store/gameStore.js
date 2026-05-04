@@ -281,7 +281,7 @@ const nomeSuspeito = suspeitoInfo.nome
         const acertos = [acertoCulpado, acertoLocal, acertoObjeto].filter(Boolean).length
         
         const novaTentativa = tentativas + 1
-        set({ tentativa: novaTentativa })
+        set({ tentativas: novaTentativa })
         
         if (acertoCulpado && acertoLocal && acertoObjeto) {
           set({ gameOver: true, vitoria: true })
@@ -299,7 +299,7 @@ const nomeSuspeito = suspeitoInfo.nome
           set({ gameOver: true, vitoria: false })
         }
         
-        if (state.config.vibracao && acertos < 3) {
+        if (get().config.vibracao && acertos < 3) {
           try { navigator.vibrate([100, 50, 100]) } catch (e) {}
         }
         

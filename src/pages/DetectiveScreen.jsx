@@ -29,6 +29,7 @@ export default function DetectiveScreen() {
   
   const [mostrarSuspeitos, setMostrarSuspeitos] = useState(false)
   const [mostrarAcusar, setMostrarAcusar] = useState(false)
+  const [feedbackAcusacao, setFeedbackAcusacao] = useState(null)
   const [resultadoInterrogatorio, setResultadoInterrogatorio] = useState(null)
   const [interrogatoriosRodada, setInterrogatoriosRodada] = useState(0)
   const [cardsVirados, setCardsVirados] = useState({})
@@ -92,8 +93,17 @@ export default function DetectiveScreen() {
       alert('Por favor, preencha todos os campos do relatório!')
       return
     }
-    fazerAcusacao(acusacao)
+    const result = fazerAcusacao(acusacao)
     setMostrarAcusar(false)
+
+    // Se errou mas o jogo não acabou (ainda tem tentativas)
+    if (!result.victory && !useGameStore.getState().gameOver) {
+      setFeedbackAcusacao({
+        titulo: 'Relatório Inconsistente',
+        mensagem: `Suas deduções possuem ${result.acertos} acertos, mas não batem com todos os fatos registrados no dossiê.`,
+        acertos: result.acertos
+      })
+    }
   }
   
   if (!caso) {
@@ -549,6 +559,57 @@ export default function DetectiveScreen() {
                   VOLTAR AO MENU
                 </Button>
               </div>
+            </motion.div>
+          )}
+
+          {/* Feedback de Acusação Errada (ainda com tentativas) */}
+          {feedbackAcusacao && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-noir-black/95 backdrop-blur-md flex items-center justify-center p-6 z-[300]"
+              onClick={() => setFeedbackAcusacao(null)}
+            >
+              <motion.div 
+                initial={{ scale: 0.8 }} 
+                animate={{ scale: 1 }} 
+                className="w-full max-w-sm"
+                onClick={e => e.stopPropagation()}
+              >
+                <Card variant="glass" className="p-8 text-center border-t-4 border-t-accent-red">
+                  <span className="text-5xl block mb-6">🕵️‍♂️</span>
+                  
+                  <h3 className="font-bold text-lg mb-2 text-white uppercase tracking-[0.3em]">
+                    {feedbackAcusacao.titulo}
+                  </h3>
+                  
+                  <p className="text-sm leading-relaxed text-white/70 italic mb-8">
+                    "{feedbackAcusacao.mensagem}"
+                  </p>
+
+                  <div className="flex justify-center gap-2 mb-8">
+                    {[1, 2, 3].map(i => (
+                      <div 
+                        key={i} 
+                        className={`w-3 h-3 rounded-full border ${
+                          i <= feedbackAcusacao.acertos 
+                            ? 'bg-noir-gold border-noir-gold shadow-[0_0_10px_rgba(184,155,114,0.5)]' 
+                            : 'bg-white/5 border-white/20'
+                        }`} 
+                      />
+                    ))}
+                  </div>
+                  
+                  <Button
+                    variant="noir"
+                    onClick={() => setFeedbackAcusacao(null)}
+                    className="w-full"
+                  >
+                    CONTINUAR INVESTIGANDO
+                  </Button>
+                </Card>
+              </motion.div>
             </motion.div>
           )}
 
