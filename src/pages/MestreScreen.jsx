@@ -2,8 +2,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { Button, Card, Badge, ProgressBar } from '../components/UI'
 import Card3D from '../components/Card3D'
+import SoundControl from '../components/SoundControl'
 import { useState, useEffect } from 'react'
 import noirBg from '../assets/noir-bg.png'
+import { sfx } from '../utils/soundEngine'
 
 export default function MestreScreen() {
   const { 
@@ -39,6 +41,12 @@ export default function MestreScreen() {
     setInterrogatoriosRodada(0)
     setTempoRestante(300)
   }, [rodada, setTempoRestante])
+
+  // Start ambient on mount (will only play after first user interaction)
+  useEffect(() => {
+    sfx.startAmbient()
+    return () => sfx.stopAmbient()
+  }, [])
   
   useEffect(() => {
     if (gameOver || isPaused) return
@@ -61,7 +69,8 @@ export default function MestreScreen() {
     const interrogatorio = caso.interrogatorios.find(i => i.suspeitoId === suspeitoId)
     const nomeSuspeito = suspeitoInfo ? suspeitoInfo.nome : suspeitoId
     
-    // Verificar se o suspeito se nega a falar
+    sfx.interrogation()
+
     if (interrogatorio && interrogatorio.atitude === 'se_nega') {
       setResultadoInterrogatorio({ 
         suspeito: nomeSuspeito, 
@@ -114,17 +123,20 @@ export default function MestreScreen() {
             </div>
             
             <div className="flex items-center justify-between pt-1">
-              <div className="flex items-center gap-2 bg-noir-black/80 border border-white/5 rounded-full px-3 py-1.5 shadow-inner">
-                <span className="text-xs text-white/40">⏳</span>
-                <span className={`text-sm font-mono font-bold ${tempoRestante <= 30 ? 'text-accent-red animate-pulse' : 'text-noir-gold'}`}>
-                  {formatarTempo(tempoRestante)}
-                </span>
-                <button 
-                  onClick={togglePause}
-                  className="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
-                >
-                  <span className="text-[8px]">{isPaused ? '▶' : '||'}</span>
-                </button>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 bg-noir-black/80 border border-white/5 rounded-full px-3 py-1.5 shadow-inner">
+                  <span className="text-xs text-white/40">⏳</span>
+                  <span className={`text-sm font-mono font-bold ${tempoRestante <= 30 ? 'text-accent-red animate-pulse' : 'text-noir-gold'}`}>
+                    {formatarTempo(tempoRestante)}
+                  </span>
+                  <button 
+                    onClick={() => { sfx.click(); togglePause() }}
+                    className="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+                  >
+                    <span className="text-[8px]">{isPaused ? '▶' : '||'}</span>
+                  </button>
+                </div>
+                <SoundControl />
               </div>
               <div className="bg-noir-gold text-noir-black text-[10px] font-black px-3 py-1.5 rounded-sm tracking-tighter">
                 RODADA {rodada}
@@ -359,12 +371,16 @@ export default function MestreScreen() {
                     isFlipped={cardsVirados[pista.id] || idx < pistasReveladas.length}
                     onFlip={() => {
                       if (!cardsVirados[pista.id] && idx === pistasReveladas.length) {
+                        sfx.flip()
+                        sfx.reveal()
                         revelarPista()
                         setTimeout(() => {
                           if (rodada < caso.rodadasMax) {
                             proximaRodada()
                           }
                         }, 500)
+                      } else {
+                        sfx.flip()
                       }
                       setCardsVirados(prev => ({
                         ...prev,
@@ -584,6 +600,8 @@ export default function MestreScreen() {
                         onClick={() => {
                           const resultado = useGameStore.getState().indicarCulpado(s.id)
                           setMostrarAcusar(false)
+                          if (resultado.correto) sfx.victory()
+                          else sfx.defeat()
                           setTimeout(() => {
                             setResultadoAcusacao({
                               correto: resultado.correto,

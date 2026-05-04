@@ -2,8 +2,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { Button, Card, Badge, ProgressBar } from '../components/UI'
 import Card3D from '../components/Card3D'
+import SoundControl from '../components/SoundControl'
 import { useState, useEffect } from 'react'
 import noirBg from '../assets/noir-bg.png'
+import { sfx } from '../utils/soundEngine'
 
 export default function DetectiveScreen() {
   const { 
@@ -42,6 +44,11 @@ export default function DetectiveScreen() {
     setInterrogatoriosRodada(0)
     setTempoRestante(300)
   }, [rodada, setTempoRestante])
+
+  useEffect(() => {
+    sfx.startAmbient()
+    return () => sfx.stopAmbient()
+  }, [])
   
   useEffect(() => {
     if (gameOver || isPaused) return
@@ -64,7 +71,8 @@ export default function DetectiveScreen() {
     const interrogatorio = caso.interrogatorios.find(i => i.suspeitoId === suspeitoId)
     const nomeSuspeito = suspeitoInfo ? suspeitoInfo.nome : suspeitoId
     
-    // No modo Detetive, não revelamos o status 'mentira' ou 'culpado' no resultado imediato
+    sfx.interrogation()
+
     if (interrogatorio && interrogatorio.atitude === 'se_nega') {
       setResultadoInterrogatorio({ 
         suspeito: nomeSuspeito, 
@@ -74,10 +82,8 @@ export default function DetectiveScreen() {
       return
     }
 
-    // Chamamos a função do store para registrar o interrogatório
     const resultadoReal = interrogarSuspeito(suspeitoId)
     
-    // No modo solo, mostramos apenas a fala, sem os metadados de 'mentira' ou 'culpado'
     setResultadoInterrogatorio({ 
       suspeito: nomeSuspeito, 
       pergunta: resultadoReal.pergunta,
@@ -90,14 +96,15 @@ export default function DetectiveScreen() {
 
   const handleConfirmarAcusacao = () => {
     if (!acusacao.culpado || !acusacao.local || !acusacao.objeto) {
+      sfx.notification()
       alert('Por favor, preencha todos os campos do relatório!')
       return
     }
     const result = fazerAcusacao(acusacao)
     setMostrarAcusar(false)
 
-    // Se errou mas o jogo não acabou (ainda tem tentativas)
     if (!result.victory && !useGameStore.getState().gameOver) {
+      sfx.wrong()
       setFeedbackAcusacao({
         titulo: 'Relatório Inconsistente',
         mensagem: `Suas deduções possuem ${result.acertos} acertos, mas não batem com todos os fatos registrados no dossiê.`,
@@ -140,17 +147,20 @@ export default function DetectiveScreen() {
             </div>
             
             <div className="flex items-center justify-between pt-1">
-              <div className="flex items-center gap-2 bg-noir-black/80 border border-white/5 rounded-full px-3 py-1.5 shadow-inner">
-                <span className="text-xs text-white/40">⏳</span>
-                <span className={`text-sm font-mono font-bold ${tempoRestante <= 30 ? 'text-accent-red animate-pulse' : 'text-noir-gold'}`}>
-                  {formatarTempo(tempoRestante)}
-                </span>
-                <button 
-                  onClick={togglePause}
-                  className="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
-                >
-                  <span className="text-[8px]">{isPaused ? '▶' : '||'}</span>
-                </button>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 bg-noir-black/80 border border-white/5 rounded-full px-3 py-1.5 shadow-inner">
+                  <span className="text-xs text-white/40">⏳</span>
+                  <span className={`text-sm font-mono font-bold ${tempoRestante <= 30 ? 'text-accent-red animate-pulse' : 'text-noir-gold'}`}>
+                    {formatarTempo(tempoRestante)}
+                  </span>
+                  <button 
+                    onClick={() => { sfx.click(); togglePause() }}
+                    className="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+                  >
+                    <span className="text-[8px]">{isPaused ? '▶' : '||'}</span>
+                  </button>
+                </div>
+                <SoundControl />
               </div>
               <div className="bg-noir-gold text-noir-black text-[10px] font-black px-3 py-1.5 rounded-sm tracking-tighter">
                 RODADA {rodada}
@@ -525,6 +535,7 @@ export default function DetectiveScreen() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
+              onAnimationStart={() => vitoria ? sfx.victory() : sfx.defeat()}
               className="fixed inset-0 bg-noir-black z-[110] flex items-center justify-center p-6"
             >
               <div className="max-w-md w-full text-center space-y-8">
