@@ -173,6 +173,35 @@ export default function MestreScreen() {
                       className="px-4 pb-4 overflow-hidden"
                     >
                       <div className="p-4 bg-noir-black/40 rounded border border-white/5">
+                        {/* Imagem vinda do R2 (via Proxy) */}
+                        {caso.imagemUrl && (
+                          <div className="mb-6 space-y-3">
+                            <div className="relative group overflow-hidden rounded-sm border border-noir-gold/20 aspect-video bg-noir-black flex items-center justify-center">
+                              <img 
+                                src={caso.imagemUrl}
+                                alt="Cena do Crime"
+                                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-noir-black/80 to-transparent pointer-events-none" />
+                              <div className="absolute bottom-2 left-3 flex items-center gap-2">
+                                 <div className="w-1.5 h-1.5 rounded-full bg-accent-red animate-pulse" />
+                                 <span className="text-[8px] font-black text-white/40 uppercase tracking-[0.4em]">REGISTRO FOTOGRÁFICO R2-ID {caso.id.split('-')[1]}</span>
+                              </div>
+                            </div>
+                            
+                            <Button 
+                              variant="ghost" 
+                              className="w-full !py-2 !border-noir-gold/20 text-[10px] flex items-center justify-center gap-2"
+                              onClick={() => {
+                                const text = `🕵️‍♂️ *CASO OCULTO: NOVA EVIDÊNCIA*\n\nInvestigadores, acabo de receber a foto da cena do crime em *${caso.local}*.\n\nConfiram os detalhes:\n${caso.imagemUrl}\n\nO culpado está entre nós. Boa sorte.`
+                                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
+                              }}
+                            >
+                              <span>📲</span> COMPARTILHAR NO WHATSAPP
+                            </Button>
+                          </div>
+                        )}
+
                         <p className="text-sm leading-relaxed text-white/60 mb-6 italic border-l-2 border-noir-gold/30 pl-4">
                           "{caso.cenaCrime.descricaoGeral}"
                         </p>

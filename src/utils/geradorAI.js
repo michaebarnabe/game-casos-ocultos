@@ -31,6 +31,7 @@ Requisitos do JSON:
   - revelacao_chocante: deve informar QUAL revelação sobre o culpado, local ou objeto do crime
   - CADA evento deve ter: tipo, texto detalhado (com informações específicas do caso), rodada aleatória entre 3-7 (não sequencial)
 - interrogatorios: array de 6 objetos (um para cada suspeito), cada um com suspeitoId e perguntas (array de 3 com pergunta, resposta, ementira). CULPADO mente (ementira: true), INOCENTES dizem verdade (ementira: false)
+- promptVisual: Um prompt curto (em INGLÊS) para um gerador de imagens IA, descrevendo a cena do crime de forma visual, cinematográfica e estilo noir (ex: "Realistic cinematic noir photography of a dimly lit crime scene in a library, dead body outline, vintage details, 8k, photorealistic").
 - rodadasMax: 8
 - accusationsMax: 3
 
@@ -122,6 +123,36 @@ export async function gerarCasoDeepSeek(numeroCaso) {
     const { accessKey } = useGameStore.getState()
     const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
 
+    // 1. Salvar a Imagem no R2 primeiro
+    if (caso.promptVisual) {
+      try {
+        const imageFileName = `${caso.id}-scena.jpg`
+        const polliUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(caso.promptVisual + ", cinematic noir photography, highly detailed, 8k, crime scene photo") }?width=1024&height=576&model=flux&nologo=true&seed=${caso.id.split('-')[1] || 42}`
+        
+        const imgSaveUrl = isDev ? 'http://localhost:3001/api/salvar-imagem' : '/api/salvar-imagem'
+        
+        await fetch(imgSaveUrl, {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'x-access-key': key
+          },
+          body: JSON.stringify({ 
+            imageUrl: polliUrl,
+            fileName: imageFileName
+          })
+        })
+        
+        // Guardamos a URL final (vinda do nosso proxy do R2) no caso
+        const baseUrl = isDev ? 'http://localhost:3001' : window.location.origin
+        caso.imagemUrl = `${baseUrl}/api/imagem/imagens/${imageFileName}`
+        caso.imagemR2 = `imagens/${imageFileName}`
+      } catch (imgError) {
+        console.error('Erro ao salvar imagem no R2, prosseguindo com o caso:', imgError)
+      }
+    }
+
+    // 2. Salvar o JSON do Caso
     const saveResponse = await fetch(saveUrl, {
       method: 'POST',
       headers: { 

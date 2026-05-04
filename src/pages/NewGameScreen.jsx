@@ -167,7 +167,7 @@ export default function NewGameScreen() {
                 <Card 
                   variant="glass"
                   onClick={() => setCasoSelecionado(caso)}
-                  className={`group relative overflow-hidden transition-all duration-300 border-l-4 ${
+                  className={`group relative overflow-hidden transition-all duration-300 border-l-4 p-6 ${
                     casoSelecionado?.id === caso.id 
                       ? 'border-l-noir-gold bg-noir-gold/10 scale-[1.02]' 
                       : 'border-l-white/10 hover:border-l-noir-gold/50'
@@ -175,10 +175,7 @@ export default function NewGameScreen() {
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <span className="text-[10px] text-noir-gold font-bold tracking-widest uppercase opacity-60">
-                          #{caso.id.slice(0, 8)}
-                        </span>
+                      <div className="flex items-center gap-3 mb-4">
                         <div className="h-px flex-1 bg-white/5" />
                       </div>
                       <h3 

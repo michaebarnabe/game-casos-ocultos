@@ -50,6 +50,25 @@ async function uploadJSON(key, data) {
   await upload.done()
 }
 
+async function uploadImage(key, imageUrl) {
+  const response = await fetch(imageUrl)
+  if (!response.ok) throw new Error(`Falha ao baixar imagem: ${response.statusText}`)
+  
+  const arrayBuffer = await response.arrayBuffer()
+  const buffer = Buffer.from(arrayBuffer)
+
+  const upload = new Upload({
+    client: s3Client,
+    params: {
+      Bucket: BUCKET,
+      Key: key,
+      Body: buffer,
+      ContentType: response.headers.get('content-type') || 'image/jpeg',
+    },
+  })
+  await upload.done()
+}
+
 async function getJSON(key) {
   const response = await s3Client.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }))
   const stream = response.Body
@@ -90,6 +109,40 @@ app.post('/api/salvar-caso', async (req, res) => {
   } catch (error) {
     console.error('Erro ao salvar:', error)
     res.status(500).json({ success: false, error: error.message })
+  }
+})
+
+app.post('/api/salvar-imagem', async (req, res) => {
+  const auth = checkAuth(req)
+  if (!auth.valid) return res.status(401).json({ success: false, error: auth.message })
+  
+  try {
+    const { imageUrl, fileName } = req.body
+    const key = `imagens/${fileName}`
+    await uploadImage(key, imageUrl)
+    res.json({ success: true, message: `Imagem ${fileName} salva no R2!`, key })
+  } catch (error) {
+    console.error('Erro ao salvar imagem:', error)
+    res.status(500).json({ success: false, error: error.message })
+  }
+})
+
+app.get('/api/imagem/*', async (req, res) => {
+  try {
+    const key = req.params[0]
+    const response = await s3Client.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }))
+    
+    res.setHeader('Content-Type', response.ContentType || 'image/jpeg')
+    res.setHeader('Cache-Control', 'public, max-age=31536000') // 1 year cache
+    
+    const stream = response.Body
+    for await (const chunk of stream) {
+      res.write(chunk)
+    }
+    res.end()
+  } catch (error) {
+    console.error('Erro ao buscar imagem:', error)
+    res.status(404).send('Imagem não encontrada')
   }
 })
 
