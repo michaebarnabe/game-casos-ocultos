@@ -121,13 +121,15 @@ export default function DetectiveScreen() {
       >
         {/* Sticky Header */}
         <div className="sticky top-0 z-30 pt-4 pb-2 px-6 backdrop-blur-md bg-noir-black/60 border-b border-noir-gold/20">
-          <div className="flex items-center justify-between">
-            <div className="flex flex-col">
+          <div className="flex flex-col gap-2">
+            <div>
               <span className="text-[10px] text-noir-gold font-bold tracking-[0.3em] uppercase opacity-60">Modo Investigação Solo</span>
-              <h1 className="text-lg font-bold tracking-widest text-white" style={{ fontFamily: 'var(--font-serif)' }}>{caso.titulo}</h1>
+              <h1 className="text-base font-bold tracking-widest text-white leading-tight mt-1" style={{ fontFamily: 'var(--font-serif)' }}>
+                {caso.titulo}
+              </h1>
             </div>
             
-            <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between pt-1">
               <div className="flex items-center gap-2 bg-noir-black/80 border border-white/5 rounded-full px-3 py-1.5 shadow-inner">
                 <span className="text-xs text-white/40">⏳</span>
                 <span className={`text-sm font-mono font-bold ${tempoRestante <= 30 ? 'text-accent-red animate-pulse' : 'text-noir-gold'}`}>
