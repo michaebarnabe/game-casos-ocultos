@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { Button, Card } from '../components/UI'
+import noirBg from '../assets/noir-bg.png'
 
 export default function SettingsScreen() {
   const { config, setConfig, setScreen } = useGameStore()
@@ -14,109 +15,116 @@ export default function SettingsScreen() {
   }
   
   return (
-    <div className="min-h-screen p-6 pb-24">
+    <div className="relative min-h-screen p-6 pb-24 overflow-x-hidden bg-noir-black text-white">
+      {/* Background with overlay */}
+      <div 
+        className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${noirBg})` }}
+      >
+        <div className="absolute inset-0 bg-noir-black/90 backdrop-blur-md" />
+      </div>
+
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
+        className="relative z-10 max-w-lg mx-auto"
       >
-        <h2 className="text-2xl font-bold text-center mb-6 text-gold-gradient" style={{ fontFamily: 'Oswald, sans-serif' }}>
-          CONFIGURAÇÕES
-        </h2>
+        <header className="text-center mb-12 pt-8">
+          <motion.h2 
+            initial={{ y: -20 }}
+            animate={{ y: 0 }}
+            className="text-3xl font-bold tracking-[0.2em] text-noir-gold mb-2"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            AJUSTES
+          </motion.h2>
+          <p className="text-white/40 text-[10px] uppercase tracking-[0.3em]">
+            Configurações da Agência
+          </p>
+        </header>
         
-        <div className="space-y-4">
-          <Card>
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-bold">Tema</h3>
-                <p className="text-text-secondary text-sm">
-                  {config.theme === 'dark' ? 'Modo Escuro' : 'Modo Claro'}
-                </p>
-              </div>
-              <button
-                onClick={toggleTheme}
-                className={`w-14 h-8 rounded-full transition-colors ${
-                  config.theme === 'dark' ? 'bg-gray-800' : 'bg-accent-gold'
-                }`}
-              >
-                <div className={`w-6 h-6 rounded-full bg-white transition-transform flex items-center justify-center text-xs ${
-                  config.theme === 'dark' ? 'translate-x-1' : 'translate-x-7'
-                }`}>
-                  {config.theme === 'dark' ? '🌙' : '☀️'}
-                </div>
-              </button>
-            </div>
-          </Card>
+        <div className="space-y-6">
           
-          <Card>
+          <Card variant="glass" className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold">Som</h3>
-                <p className="text-text-secondary text-sm">
-                  Som ao revelar pistas
+                <h3 className="font-bold text-noir-gold uppercase text-xs tracking-widest mb-1">Sinais Sonoros</h3>
+                <p className="text-white/40 text-[10px]">
+                  FEEDBACK DE PISTAS REVELADAS
                 </p>
               </div>
               <button
                 onClick={toggleSom}
-                className={`w-14 h-8 rounded-full transition-colors ${
-                  config.som ? 'bg-accent-gold' : 'bg-bg-tertiary'
+                className={`relative w-12 h-6 rounded-full transition-all duration-300 border ${
+                  config.som ? 'bg-noir-gold border-noir-gold' : 'bg-noir-black border-white/20'
                 }`}
               >
-                <div className={`w-6 h-6 rounded-full bg-white transition-transform ${
-                  config.som ? 'translate-x-7' : 'translate-x-1'
+                <div className={`absolute top-1 w-4 h-4 rounded-full transition-all duration-300 ${
+                  config.som ? 'left-7 bg-noir-black' : 'left-1 bg-white/20'
                 }`} />
               </button>
             </div>
           </Card>
           
-          <Card>
+          <Card variant="glass" className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold">Vibração</h3>
-                <p className="text-text-secondary text-sm">
-                  Vibração ao errar acusação
+                <h3 className="font-bold text-noir-gold uppercase text-xs tracking-widest mb-1">Resposta Tátil</h3>
+                <p className="text-white/40 text-[10px]">
+                  VIBRAÇÃO EM ERROS DE ACUSAÇÃO
                 </p>
               </div>
               <button
                 onClick={toggleVibracao}
-                className={`w-14 h-8 rounded-full transition-colors ${
-                  config.vibracao ? 'bg-accent-gold' : 'bg-bg-tertiary'
+                className={`relative w-12 h-6 rounded-full transition-all duration-300 border ${
+                  config.vibracao ? 'bg-noir-gold border-noir-gold' : 'bg-noir-black border-white/20'
                 }`}
               >
-                <div className={`w-6 h-6 rounded-full bg-white transition-transform ${
-                  config.vibracao ? 'translate-x-7' : 'translate-x-1'
+                <div className={`absolute top-1 w-4 h-4 rounded-full transition-all duration-300 ${
+                  config.vibracao ? 'left-7 bg-noir-black' : 'left-1 bg-white/20'
                 }`} />
               </button>
             </div>
           </Card>
           
-          <Card>
-            <h3 className="font-bold mb-2">Sobre</h3>
-            <div className="text-text-secondary text-sm space-y-1">
-              <p>CASO OCULTO v1.0</p>
-              <p>Jogo de investigação social</p>
-              <p className="mt-2">Feito para jogar offline com amigos.</p>
+          <Card variant="glass" className="p-6 border-l-noir-gold">
+            <h3 className="font-bold text-noir-gold uppercase text-xs tracking-widest mb-3">Arquivo do Sistema</h3>
+            <div className="text-white/40 text-[10px] space-y-2 uppercase tracking-wider">
+              <p>VERSÃO DO PROTOCOLO: 2.0.4-NOIR</p>
+              <p>LICENÇA: AGENTE AUTORIZADO</p>
+              <p className="pt-2 text-noir-gold/40">"A verdade é um quebra-cabeça de mil peças."</p>
             </div>
           </Card>
           
-          <Card>
-            <h3 className="font-bold mb-2 text-accent-red">Dados</h3>
+          <Card variant="glass" className="p-6 border-red-900/50">
+            <h3 className="font-bold text-red-500 uppercase text-xs tracking-widest mb-3">Zona de Risco</h3>
             <Button
               variant="secondary"
               onClick={() => {
-                useGameStore.getState().resetGame()
-                setScreen('home')
+                if(confirm('Isso apagará todo o progresso. Confirmar?')) {
+                  useGameStore.getState().resetGame()
+                  setScreen('home')
+                }
               }}
-              className="w-full"
+              className="w-full text-[10px] !border-red-900/50 !text-red-500 hover:!bg-red-900/10"
             >
-              Limpar Dados e Sair
+              Excluir Registros e Sair
             </Button>
           </Card>
         </div>
         
-        <div className="mt-6">
-          <Button onClick={() => setScreen('home')} className="w-full">
-            Voltar
+        <div className="mt-12 flex flex-col items-center gap-6">
+          <Button 
+            variant="ghost"
+            onClick={() => setScreen('home')} 
+            className="w-full max-w-xs"
+          >
+            Fechar Arquivo
           </Button>
+          
+          <div className="text-white/10 text-[10px] uppercase tracking-[0.5em] font-medium">
+            Desenv. MB
+          </div>
         </div>
       </motion.div>
     </div>

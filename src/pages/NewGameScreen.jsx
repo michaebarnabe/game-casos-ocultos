@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
-import { Button } from '../components/UI'
+import { Button, Card } from '../components/UI'
 import { listarCasos, categorias } from '../cases'
 import { gerarCasoDeepSeek } from '../utils/geradorAI'
 import { useCallback } from 'react'
+import noirBg from '../assets/noir-bg.png'
 
 export default function NewGameScreen() {
-  const { criarNovoJogo } = useGameStore()
+  const { criarNovoJogo, setScreen } = useGameStore()
   const [casoSelecionado, setCasoSelecionado] = useState(null)
   const [categoriaSelecionada, setCategoriaSelecionada] = useState('todos')
   const [loading, setLoading] = useState(false)
@@ -52,7 +53,7 @@ export default function NewGameScreen() {
     setAvailableCategorias(uniqueDynamicCats)
 
     if (categoriaSelecionada === 'todos') {
-      setCasosFiltrados([])
+      setCasosFiltrados(casos)
     } else {
       setCasosFiltrados(casos.filter(c => c.categoria === categoriaSelecionada))
     }
@@ -62,10 +63,8 @@ export default function NewGameScreen() {
     loadCasos()
   }, [loadCasos])
 
-  
   const handleIniciar = async () => {
     if (!casoSelecionado) return
-    
     setLoading(true)
     await criarNovoJogo(casoSelecionado.id)
     setLoading(false)
@@ -74,157 +73,192 @@ export default function NewGameScreen() {
   const getNivelColor = (nivel) => {
     const colors = {
       facil: '#22C55E',
-      medio: '#D4AF37',
+      medio: '#B89B72',
       dificil: '#F59E0B',
       extremo: '#DC2626'
     }
     return colors[nivel] || '#A3A3A3'
   }
   
-const handleGerarCaso = async () => {
+  const handleGerarCaso = async () => {
     setGerando(true)
     try {
       const casosExistentes = await listarCasos()
       const numero = casosExistentes.length + 1
       await gerarCasoDeepSeek(numero)
-      
-      const casosAtualizados = await listarCasos()
-      setCasosFiltrados(casosAtualizados)
+      loadCasos()
     } catch (error) {
-      console.error('Erro completo:', error)
+      console.error('Erro:', error)
       alert(`Erro: ${error.message || error.toString()}`)
     } finally {
       setGerando(false)
-      loadCasos()
     }
   }
   
   return (
-    <div className="min-h-screen p-6 pb-24">
+    <div className="relative min-h-screen p-6 pb-24 overflow-x-hidden bg-noir-black">
+      {/* Background Image with Darker Overlay */}
+      <div 
+        className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${noirBg})` }}
+      >
+        <div className="absolute inset-0 bg-noir-black/85 backdrop-blur-sm" />
+      </div>
+
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
+        className="relative z-10 max-w-2xl mx-auto"
       >
-        <h2 className="text-2xl font-bold text-center mb-2" style={{ fontFamily: 'Poppins', color: '#bf9b30' }}>
-          NOVO JOGO
-        </h2>
-        <p className="text-text-secondary text-center mb-6" style={{ fontFamily: 'Poppins' }}>
-          Selecione um caso para investigar
-        </p>
+        <header className="text-center mb-10">
+          <motion.div
+            initial={{ y: -20 }}
+            animate={{ y: 0 }}
+            className="inline-block border-b border-noir-gold/30 pb-2 px-8 mb-4"
+          >
+            <h2 
+              className="text-3xl font-bold tracking-widest text-noir-gold"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              ARQUIVOS DE CASOS
+            </h2>
+          </motion.div>
+          <p className="text-white/40 text-xs uppercase tracking-[0.2em]">
+            Selecione um dossiê para iniciar a investigação
+          </p>
+        </header>
         
-        <div className="flex flex-wrap gap-2 mb-6 justify-center">
+        {/* Category Tabs */}
+        <div className="flex overflow-x-auto pb-4 mb-8 scrollbar-hide gap-3 justify-start md:justify-center">
           {availableCategorias.map((cat) => (
-
             <button
               key={cat.id}
               onClick={() => {
                 setCategoriaSelecionada(cat.id)
                 setCasoSelecionado(null)
               }}
-              className={`px-4 py-2 rounded-full font-medium transition-all`}
-              style={{ 
-                fontFamily: 'Poppins',
-                backgroundColor: categoriaSelecionada === cat.id ? '#bf9b30' : '#1a1a1a',
-                color: categoriaSelecionada === cat.id ? '#000' : '#a0a0a0',
-                border: '2px solid #5d4a1b'
-              }}
+              className={`flex-shrink-0 px-5 py-2 text-xs font-bold uppercase tracking-widest transition-all border-b-2 ${
+                categoriaSelecionada === cat.id 
+                  ? 'border-noir-gold text-noir-gold bg-noir-gold/5' 
+                  : 'border-transparent text-white/40 hover:text-white/60'
+              }`}
             >
-              <span>{cat.emoji}</span> {cat.nome}
+              <span className="mr-2">{cat.emoji}</span>
+              {cat.nome}
             </button>
           ))}
         </div>
         
-        <div className="space-y-4">
+        <div className="space-y-6">
           {casosFiltrados.length === 0 ? (
-            <div className="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-[#5d4a1b]" style={{ backgroundColor: '#0a0a0a50' }}>
-              <p className="text-text-secondary" style={{ fontFamily: 'Poppins' }}>
-                {categoriaSelecionada === 'todos' 
-                  ? '🔍 Selecione uma categoria acima para listar os casos disponíveis'
-                  : '📂 Nenhum caso encontrado nesta categoria'}
+            <Card variant="glass" className="py-16 text-center">
+              <p className="text-white/30 italic">
+                Nenhum arquivo encontrado nesta categoria...
               </p>
-            </div>
+            </Card>
           ) : (
-            casosFiltrados.map((caso) => (
-              <div 
+            casosFiltrados.map((caso, index) => (
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
                 key={caso.id}
-                className={`p-4 rounded-xl cursor-pointer transition-all`}
-                style={{ 
-                  fontFamily: 'Poppins',
-                  backgroundColor: '#0a0a0a',
-                  border: casoSelecionado?.id === caso.id ? '3px solid #bf9b30' : '2px solid #5d4a1b',
-                  opacity: casoSelecionado?.id === caso.id ? 1 : 0.8
-                }}
-                onClick={() => setCasoSelecionado(caso)}
               >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <h3 className="font-bold text-lg mb-1" style={{ color: '#f5f5f5' }}>
-                      {caso.titulo}
-                    </h3>
-                    <p className="text-sm mb-3" style={{ color: '#a0a0a0' }}>
-                      {caso.resumo}
-                    </p>
-                    <div className="flex gap-2">
-                      <span 
-                        className="text-xs px-2 py-1 rounded font-medium"
-                        style={{ backgroundColor: '#5d4a1b', color: '#bf9b30' }}
+                <Card 
+                  variant="glass"
+                  onClick={() => setCasoSelecionado(caso)}
+                  className={`group relative overflow-hidden transition-all duration-300 border-l-4 ${
+                    casoSelecionado?.id === caso.id 
+                      ? 'border-l-noir-gold bg-noir-gold/10 scale-[1.02]' 
+                      : 'border-l-white/10 hover:border-l-noir-gold/50'
+                  }`}
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <span className="text-[10px] text-noir-gold font-bold tracking-widest uppercase opacity-60">
+                          #{caso.id.slice(0, 8)}
+                        </span>
+                        <div className="h-px flex-1 bg-white/5" />
+                      </div>
+                      <h3 
+                        className="text-xl font-bold text-white mb-2"
+                        style={{ fontFamily: 'var(--font-serif)' }}
                       >
-                        {caso.categoria}
-                      </span>
-                      <span 
-                        className="text-xs px-2 py-1 rounded font-medium"
-                        style={{ backgroundColor: getNivelColor(caso.nivel) + '20', color: getNivelColor(caso.nivel) }}
-                      >
-                        {caso.nivel}
-                      </span>
+                        {caso.titulo}
+                      </h3>
+                      <p className="text-sm text-white/50 leading-relaxed mb-4 line-clamp-2">
+                        {caso.resumo}
+                      </p>
+                      
+                      <div className="flex gap-4 items-center">
+                        <div className="flex items-center gap-1">
+                          <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: getNivelColor(caso.nivel) }} />
+                          <span className="text-[10px] uppercase tracking-tighter text-white/40 font-bold">
+                            {caso.nivel}
+                          </span>
+                        </div>
+                        <span className="text-[10px] uppercase tracking-tighter px-2 py-0.5 border border-white/10 text-white/40 rounded">
+                          {caso.categoria}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <div className="ml-4 pt-6">
+                      <div className={`w-6 h-6 rounded-sm border transition-all duration-300 flex items-center justify-center ${
+                        casoSelecionado?.id === caso.id 
+                          ? 'bg-noir-gold border-noir-gold rotate-0' 
+                          : 'border-white/20 rotate-45 group-hover:border-noir-gold/50'
+                      }`}>
+                        {casoSelecionado?.id === caso.id && (
+                          <motion.span 
+                            initial={{ scale: 0 }} 
+                            animate={{ scale: 1 }}
+                            className="text-noir-black text-xs font-bold"
+                          >
+                            ✓
+                          </motion.span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                  <div className={`w-8 h-8 rounded-full border-2 ml-4 flex items-center justify-center ${
-                    casoSelecionado?.id === caso.id 
-                      ? 'bg-accent-gold border-accent-gold' 
-                      : 'border-gray-600'
-                  }`}>
-                    {casoSelecionado?.id === caso.id && (
-                      <span style={{ color: '#000' }}>✓</span>
-                    )}
-                  </div>
-                </div>
-              </div>
+                  
+                  {/* Subtle Grain Texture Overlay */}
+                  <div className="absolute inset-0 pointer-events-none opacity-[0.03] mix-blend-overlay bg-[url('https://www.transparenttextures.com/patterns/asfalt-light.png')]" />
+                </Card>
+              </motion.div>
             ))
           )}
         </div>
         
-        <div className="mt-8 space-y-3">
-          <Button
-            onClick={handleIniciar}
-            disabled={!casoSelecionado || loading}
-            className="w-full"
-            style={{ fontFamily: 'Poppins' }}
-          >
-            {loading ? 'Carregando...' : 'Iniciar Investigação'}
-          </Button>
-          
-          <Button
-            variant="secondary"
-            onClick={() => useGameStore.getState().setScreen('home')}
-            className="w-full"
-            style={{ fontFamily: 'Poppins' }}
-          >
-            Voltar
-          </Button>
-          
-          <div className="mt-4 pt-4 border-t border-gray-700">
-            <Button
+        {/* Action Bar */}
+        <div className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-noir-black via-noir-black/90 to-transparent z-20">
+          <div className="max-w-2xl mx-auto space-y-4">
+            <div className="flex gap-3">
+              <Button
+                variant="ghost"
+                onClick={() => setScreen('home')}
+                className="flex-1"
+              >
+                Voltar
+              </Button>
+              <Button
+                variant="noir"
+                onClick={handleIniciar}
+                disabled={!casoSelecionado || loading}
+                className="flex-[2]"
+              >
+                {loading ? 'Preparando dossiê...' : 'Iniciar Investigação'}
+              </Button>
+            </div>
+            
+            <button
               onClick={handleGerarCaso}
               disabled={gerando}
-              className="w-full"
-              style={{ 
-                fontFamily: 'Poppins',
-                backgroundColor: '#991B1B'
-              }}
+              className="w-full py-3 text-[10px] uppercase tracking-[0.3em] text-white/30 hover:text-white/60 transition-colors border-t border-white/5"
             >
-              {gerando ? 'Gerando caso com IA...' : '🤖 Gerar Novo Caso com IA'}
-            </Button>
+              {gerando ? 'Consultando Informante...' : 'Solicitar Novo Caso à Central (IA)'}
+            </button>
           </div>
         </div>
       </motion.div>

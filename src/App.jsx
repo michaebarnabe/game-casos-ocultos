@@ -7,6 +7,7 @@ import AcusacaoScreen from './pages/AcusacaoScreen'
 import SettingsScreen from './pages/SettingsScreen'
 import SolucaoScreen from './pages/SolucaoScreen'
 import LoginScreen from './pages/LoginScreen'
+import TutorialScreen from './pages/TutorialScreen'
 
 function App() {
   const screen = useGameStore((state) => state.screen)
@@ -49,6 +50,7 @@ function App() {
     acusacao: <AcusacaoScreen />,
     settings: <SettingsScreen />,
     solucao: <SolucaoScreen />,
+    tutorial: <TutorialScreen />,
   }
   
   const telaAtual = screens[screen] || screens.home

@@ -8,9 +8,13 @@ export function Button({
   className = '',
   ...props 
 }) {
-  const baseClasses = variant === 'primary' 
-    ? 'btn-primary' 
-    : 'btn-secondary'
+  const variants = {
+    primary: 'btn-primary',
+    secondary: 'btn-secondary',
+    noir: 'bg-noir-gold text-noir-black font-bold uppercase tracking-widest text-sm hover:bg-white transition-all',
+    ghost: 'border border-white/20 text-white/80 text-xs uppercase tracking-widest hover:bg-white/5 transition-colors'
+  }
+  const baseClasses = variants[variant] || variants.primary
   
   return (
     <motion.button
@@ -27,7 +31,12 @@ export function Button({
 }
 
 export function Card({ children, variant = 'default', className = '', onClick }) {
-  const classes = variant === 'gold' ? 'card-gold' : 'card'
+  const variants = {
+    default: 'card',
+    gold: 'card-gold',
+    glass: 'bg-glass-bg backdrop-blur-xl border border-glass-border shadow-2xl'
+  }
+  const classes = variants[variant] || variants.default
   
   return (
     <div 

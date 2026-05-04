@@ -11,58 +11,49 @@ export default function Card3D({ children, isFlipped, onFlip, className = '' }) 
         className="relative w-full"
         style={{ 
           transformStyle: 'preserve-3d',
-          height: '360px'
+          height: '400px'
         }}
         initial={false}
         animate={{ rotateY: isFlipped ? 180 : 0 }}
         transition={{ duration: 0.8, ease: 'easeInOut' }}
       >
+        {/* Front Side (The Hidden Clue) */}
         <div 
-          className="absolute inset-0 rounded-2xl overflow-hidden"
+          className="absolute inset-0 rounded-sm overflow-hidden"
           style={{ 
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
           }}
         >
-          <div className="w-full h-full flex flex-col items-center justify-center relative"
-            style={{
-              backgroundColor: '#080808',
-              border: '4px solid',
-              borderImage: 'linear-gradient(to bottom right, #bf9b30, #5d4a1b, #bf9b30) 1',
-              boxShadow: '0 30px 60px rgba(0, 0, 0, 0.9)',
-            }}
-          >
-            <div 
-              className="absolute inset-0 opacity-20"
-              style={{
-                backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><path d='M50 0 C60 10, 70 20, 50 40 C30 20, 40 10, 50 0 M0 50 C10 60, 20 70, 40 50 C20 30, 10 40, 0 50 M100 50 C90 60, 80 70, 60 50 C80 30, 90 40, 100 50 M50 100 C60 90, 70 80, 50 60 C30 80, 40 90, 50 100' fill='rgba(191, 155, 48, 0.03)'/></svg>")`,
-                backgroundSize: '80px 80px'
-              }}
-            />
+          <div className="w-full h-full flex flex-col items-center justify-center relative bg-noir-black border-2 border-noir-gold/30 shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+            {/* Grainy Texture */}
+            <div className="absolute inset-0 opacity-[0.03] mix-blend-overlay bg-[url('https://www.transparenttextures.com/patterns/asfalt-light.png')]" />
             
-            <div 
-              className="w-32 h-32 rounded-full flex items-center justify-center"
-              style={{
-                backgroundColor: '#030303',
-                boxShadow: 'inset 5px 5px 15px rgba(0, 0, 0, 0.8), inset -3px -3px 10px rgba(255, 255, 255, 0.02), 0 0 30px rgba(0, 0, 0, 0.5)',
-                border: '1px solid rgba(191, 155, 48, 0.05)'
-              }}
-            >
-              <span className="text-6xl" style={{ filter: 'drop-shadow(0px 1px 1px rgba(255, 255, 255, 0.05))' }}>🎭</span>
+            {/* Decorative Corners */}
+            <div className="absolute top-4 left-4 w-6 h-6 border-t border-l border-noir-gold/40" />
+            <div className="absolute bottom-4 right-4 w-6 h-6 border-b border-r border-noir-gold/40" />
+            
+            <div className="w-32 h-32 rounded-full border border-noir-gold/10 flex items-center justify-center bg-noir-gold/5 relative">
+              <div className="absolute inset-0 rounded-full animate-pulse bg-noir-gold/5" />
+              <span className="text-5xl opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700">🔍</span>
             </div>
             
-            <div className="absolute top-4 left-4 text-xl font-bold" style={{ color: '#5d4a1b', fontFamily: 'Poppins' }}>Ω</div>
-            <div className="absolute bottom-4 right-4 text-xl font-bold" style={{ color: '#5d4a1b', fontFamily: 'Poppins', transform: 'rotate(180deg)' }}>Ω</div>
-            
-            <div className="absolute bottom-8 text-center">
-              <p className="text-lg font-medium tracking-wider" style={{ color: '#bf9b30', fontFamily: 'Poppins' }}>CASO OCULTO</p>
-              <p className="text-xs mt-1" style={{ color: '#5d4a1b', fontFamily: 'Poppins' }}>Toque para revelar</p>
+            <div className="mt-8 text-center px-6">
+              <p className="text-[10px] font-black tracking-[0.6em] text-noir-gold uppercase mb-2">Caso Oculto</p>
+              <div className="w-12 h-px bg-noir-gold/20 mx-auto mb-4" />
+              <p className="text-[8px] text-white/20 uppercase tracking-[0.3em]">Toque para revelar evidência</p>
+            </div>
+
+            {/* Serial number look */}
+            <div className="absolute bottom-4 left-6">
+               <span className="text-[7px] text-white/10 font-mono tracking-tighter">REF_774_B_NOIR</span>
             </div>
           </div>
         </div>
         
+        {/* Back Side (The Revealed Clue) */}
         <div 
-          className="absolute inset-0 rounded-2xl overflow-hidden"
+          className="absolute inset-0 rounded-sm overflow-hidden"
           style={{ 
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
@@ -70,16 +61,25 @@ export default function Card3D({ children, isFlipped, onFlip, className = '' }) 
           }}
         >
           <div 
-            className="w-full h-full p-6 flex flex-col"
+            className="w-full h-full p-8 flex flex-col relative bg-noir-black border-2 border-noir-gold shadow-[0_30px_60px_rgba(0,0,0,1)]"
             style={{
-              backgroundColor: '#0a0a0a',
-              border: '4px solid',
-              borderImage: 'linear-gradient(to bottom right, #bf9b30, #5d4a1b, #bf9b30) 1',
-              backgroundImage: 'radial-gradient(circle at center, #1a1a1a 0%, #000 100%)',
-              boxShadow: '0 30px 60px rgba(0, 0, 0, 0.9)',
+              backgroundImage: 'radial-gradient(circle at top right, rgba(184,155,114,0.1) 0%, transparent 70%)'
             }}
           >
-            {children}
+             {/* Grainy Texture */}
+             <div className="absolute inset-0 opacity-[0.05] mix-blend-overlay bg-[url('https://www.transparenttextures.com/patterns/asfalt-light.png')]" />
+             
+             {/* Internal border for "document" feel */}
+             <div className="absolute inset-2 border border-noir-gold/10 pointer-events-none" />
+             
+             <div className="relative z-10 h-full flex flex-col">
+                {children}
+             </div>
+
+             {/* Stamp Look (Decorative) */}
+             <div className="absolute bottom-6 right-6 w-12 h-12 border border-noir-gold/20 rounded-full flex items-center justify-center opacity-20 rotate-12">
+                <span className="text-[8px] font-black text-noir-gold text-center leading-none">Visto<br/>MB</span>
+             </div>
           </div>
         </div>
       </motion.div>

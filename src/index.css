@@ -16,6 +16,13 @@
   
   --font-display: "Poppins", sans-serif;
   --font-body: "Poppins", sans-serif;
+  --font-serif: "Noto Serif", serif;
+
+  --color-noir-gold: #B89B72;
+  --color-noir-black: #121314;
+  
+  --glass-bg: rgba(18, 19, 20, 0.85);
+  --glass-border: rgba(184, 155, 114, 0.2);
 }
 
 /* Tema Claro */
@@ -46,7 +53,7 @@
   --color-accent-gold-light: #E5C158;
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Serif:wght@400;700&display=swap');
 
 @layer base {
   * {
