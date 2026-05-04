@@ -8,6 +8,7 @@ import SettingsScreen from './pages/SettingsScreen'
 import SolucaoScreen from './pages/SolucaoScreen'
 import LoginScreen from './pages/LoginScreen'
 import TutorialScreen from './pages/TutorialScreen'
+import DetectiveScreen from './pages/DetectiveScreen'
 
 function App() {
   const screen = useGameStore((state) => state.screen)
@@ -36,7 +37,7 @@ function App() {
   }, [theme])
   
   useEffect(() => {
-    const isTelaInvalida = (screen === 'mestre' || screen === 'solucao' || screen === 'acusacao') && !caso
+    const isTelaInvalida = (screen === 'mestre' || screen === 'detetive' || screen === 'solucao' || screen === 'acusacao') && !caso
     if (isTelaInvalida) {
       console.log('Resetando jogo - tela inválida')
       useGameStore.getState().resetGame()
@@ -51,6 +52,7 @@ function App() {
     settings: <SettingsScreen />,
     solucao: <SolucaoScreen />,
     tutorial: <TutorialScreen />,
+    detetive: <DetectiveScreen />,
   }
   
   const telaAtual = screens[screen] || screens.home

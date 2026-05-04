@@ -13,6 +13,7 @@ const initialState = {
   ultimasAcusacoes: [],
   silencias: [],
   interrogatoriosRodada: [],
+  role: 'mestre', // 'mestre' ou 'detetive'
   gameOver: false,
   vitoria: null,
   autenticado: false,
@@ -52,7 +53,7 @@ export const useGameStore = create(
       
       setAccessKey: (key) => set({ accessKey: key }),
       
-      criarNovoJogo: async (casoId) => {
+      criarNovoJogo: async (casoId, selectedRole = 'mestre') => {
         const novoCaso = await carregarCaso(casoId)
         if (!novoCaso) return
         
@@ -61,6 +62,7 @@ export const useGameStore = create(
         
         set({
           caso: { ...novoCaso, pistas: pistasInicial, eventos: eventosInicial },
+          role: selectedRole,
           rodada: 1,
           tentativas: 0,
           pistasReveladas: [],
@@ -68,7 +70,7 @@ export const useGameStore = create(
           silencias: [],
           gameOver: false,
           vitoria: null,
-          screen: 'mestre'
+          screen: selectedRole === 'mestre' ? 'mestre' : 'detetive'
         })
       },
       

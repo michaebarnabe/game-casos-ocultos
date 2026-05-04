@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useEffect, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { Button, Card } from '../components/UI'
 import { listarCasos, categorias } from '../cases'
@@ -14,6 +14,7 @@ export default function NewGameScreen() {
   const [loading, setLoading] = useState(false)
   const [gerando, setGerando] = useState(false)
   const [casosFiltrados, setCasosFiltrados] = useState([])
+  const [mostrarRoleModal, setMostrarRoleModal] = useState(false)
   
   const [availableCategorias, setAvailableCategorias] = useState(categorias)
   
@@ -69,8 +70,13 @@ export default function NewGameScreen() {
 
   const handleIniciar = async () => {
     if (!casoSelecionado) return
+    setMostrarRoleModal(true)
+  }
+
+  const confirmarRole = async (role) => {
     setLoading(true)
-    await criarNovoJogo(casoSelecionado.id)
+    setMostrarRoleModal(false)
+    await criarNovoJogo(casoSelecionado.id, role)
     setLoading(false)
   }
   
@@ -263,6 +269,75 @@ export default function NewGameScreen() {
           </div>
         </div>
       </motion.div>
+      {/* Role Selection Modal */}
+      <AnimatePresence>
+        {mostrarRoleModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-noir-black/95 backdrop-blur-xl"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              className="max-w-sm w-full"
+            >
+              <div className="text-center mb-8">
+                <div className="w-20 h-20 rounded-full bg-noir-gold/10 border border-noir-gold/20 flex items-center justify-center mx-auto mb-4">
+                  <span className="text-4xl">🎭</span>
+                </div>
+                <h3 className="text-2xl font-bold text-noir-gold mb-2" style={{ fontFamily: 'var(--font-serif)' }}>Sua Função</h3>
+                <p className="text-white/40 text-[10px] uppercase tracking-widest leading-relaxed">
+                  Como você deseja participar desta investigação?
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <button
+                  onClick={() => confirmarRole('mestre')}
+                  className="w-full group relative overflow-hidden p-6 bg-white/5 border border-white/10 rounded-xl text-left hover:border-noir-gold/50 transition-all"
+                >
+                  <div className="relative z-10">
+                    <h4 className="text-lg font-bold text-white mb-1">Mestre do Crime</h4>
+                    <p className="text-xs text-white/40">Você conhece a verdade e guia os detetives.</p>
+                  </div>
+                  <div className="absolute right-6 top-1/2 -translate-y-1/2 text-2xl opacity-20 group-hover:opacity-100 transition-opacity">👑</div>
+                </button>
+
+                <button
+                  onClick={() => confirmarRole('detetive')}
+                  className="w-full group relative overflow-hidden p-6 bg-white/5 border border-white/10 rounded-xl text-left hover:border-noir-gold/50 transition-all"
+                >
+                  <div className="relative z-10">
+                    <h4 className="text-lg font-bold text-white mb-1">Detetive (Solo)</h4>
+                    <p className="text-xs text-white/40">Descubra o culpado sem conhecer os segredos.</p>
+                  </div>
+                  <div className="absolute right-6 top-1/2 -translate-y-1/2 text-2xl opacity-20 group-hover:opacity-100 transition-opacity">🔍</div>
+                </button>
+              </div>
+
+              <Button
+                variant="ghost"
+                onClick={() => setMostrarRoleModal(false)}
+                className="w-full mt-6 text-[10px] !border-transparent hover:text-white"
+              >
+                CANCELAR
+              </Button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <style>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
     </div>
   )
 }
