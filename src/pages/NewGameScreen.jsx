@@ -52,10 +52,14 @@ export default function NewGameScreen() {
 
     setAvailableCategorias(uniqueDynamicCats)
 
+    // Ordenar do mais recente para o mais antigo (ID maior primeiro)
+    const casosOrdenados = [...casos].sort((a, b) => b.id.localeCompare(a.id))
+
     if (categoriaSelecionada === 'todos') {
-      setCasosFiltrados(casos)
+      // Mostrar apenas o mais recente
+      setCasosFiltrados(casosOrdenados.length > 0 ? [casosOrdenados[0]] : [])
     } else {
-      setCasosFiltrados(casos.filter(c => c.categoria === categoriaSelecionada))
+      setCasosFiltrados(casosOrdenados.filter(c => c.categoria === categoriaSelecionada))
     }
   }, [categoriaSelecionada])
   
