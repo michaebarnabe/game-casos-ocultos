@@ -54,12 +54,12 @@ export async function gerarCasoDeepSeek(numeroCaso) {
 
   const promptFinal = `${MODELO_CASO}
   
-  INSTRUÇÃO ADICIONAL:
+  INSTRUÇÃO CRÍTICA DEDifficulty:
+  - Nível de dificuldade OBRIGATÓRIO: ${nivelSorteado.toUpperCase()}
   - Categoria do caso: ${categoriaSorteada}
-  - Nível de dificuldade: ${nivelSorteado}
   - ID do caso: caso-${numeroCaso.toString().padStart(3, '0')}
 
-  Crie um caso TOTALMENTE ORIGINAL, ÚNICO e IMPACTANTE seguindo estas diretrizes.`
+  Crie um caso TOTALMENTE ORIGINAL e desafiador. Se o nível for DIFICIL ou EXTREMO, as pistas devem ser mais enigmáticas e o culpado deve ter um álibi mais complexo.`
 
   try {
     const response = await fetch(DEEPSEEK_API_URL, {
@@ -127,11 +127,13 @@ export async function gerarCasoDeepSeek(numeroCaso) {
     if (caso.promptVisual) {
       try {
         const imageFileName = `${caso.id}-scena.jpg`
-        const polliUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(caso.promptVisual + ", cinematic noir photography, highly detailed, 8k, crime scene photo") }?width=1024&height=576&model=flux&nologo=true&seed=${caso.id.split('-')[1] || 42}`
+        // URL simplificada conforme solicitado
+        const polliUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(caso.promptVisual + " cinematic noir photography photorealistic")}`
         
+        console.log('Solicitando salvamento de imagem no R2:', polliUrl)
         const imgSaveUrl = isDev ? 'http://localhost:3001/api/salvar-imagem' : '/api/salvar-imagem'
         
-        await fetch(imgSaveUrl, {
+        const imgResp = await fetch(imgSaveUrl, {
           method: 'POST',
           headers: { 
             'Content-Type': 'application/json',
@@ -143,12 +145,18 @@ export async function gerarCasoDeepSeek(numeroCaso) {
           })
         })
         
-        // Guardamos a URL final (vinda do nosso proxy do R2) no caso
-        const baseUrl = isDev ? 'http://localhost:3001' : window.location.origin
-        caso.imagemUrl = `${baseUrl}/api/imagem/imagens/${imageFileName}`
-        caso.imagemR2 = `imagens/${imageFileName}`
+        if (!imgResp.ok) {
+          const imgErr = await imgResp.text()
+          console.error('Erro resposta servidor R2:', imgErr)
+          // Fallback: usar a URL do Pollinations diretamente se o R2 falhar
+          caso.imagemUrl = polliUrl
+        } else {
+          console.log('Imagem salva com sucesso no R2')
+          const baseUrl = isDev ? 'http://localhost:3001' : window.location.origin
+          caso.imagemUrl = `${baseUrl}/api/imagem/imagens/${imageFileName}`
+        }
       } catch (imgError) {
-        console.error('Erro ao salvar imagem no R2, prosseguindo com o caso:', imgError)
+        console.error('Erro crítico ao salvar imagem no R2:', imgError)
       }
     }
 

@@ -189,16 +189,42 @@ export default function MestreScreen() {
                               </div>
                             </div>
                             
-                            <Button 
-                              variant="ghost" 
-                              className="w-full !py-2 !border-noir-gold/20 text-[10px] flex items-center justify-center gap-2"
-                              onClick={() => {
-                                const text = `🕵️‍♂️ *CASO OCULTO: NOVA EVIDÊNCIA*\n\nInvestigadores, acabo de receber a foto da cena do crime em *${caso.local}*.\n\nConfiram os detalhes:\n${caso.imagemUrl}\n\nO culpado está entre nós. Boa sorte.`
-                                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
-                              }}
-                            >
-                              <span>📲</span> COMPARTILHAR NO WHATSAPP
-                            </Button>
+                            <div className="grid grid-cols-2 gap-3">
+                              <Button 
+                                variant="ghost" 
+                                className="!py-2 !border-noir-gold/20 text-[10px] flex items-center justify-center gap-2"
+                                onClick={() => {
+                                  const text = `🕵️‍♂️ *CASO OCULTO: NOVA EVIDÊNCIA*\n\nInvestigadores, confiram os detalhes da cena do crime em *${caso.local}*:\n\n🔗 ${caso.imagemUrl}\n\nAnalisem com cuidado.`
+                                  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
+                                }}
+                              >
+                                <span>📲</span> WHATSAPP
+                              </Button>
+                              
+                              <Button 
+                                variant="ghost" 
+                                className="!py-2 !border-noir-gold/20 text-[10px] flex items-center justify-center gap-2"
+                                onClick={async () => {
+                                  try {
+                                    const response = await fetch(caso.imagemUrl)
+                                    const blob = await response.blob()
+                                    const url = window.URL.createObjectURL(blob)
+                                    const a = document.createElement('a')
+                                    a.href = url
+                                    a.download = `evidencia-${caso.id}.jpg`
+                                    document.body.appendChild(a)
+                                    a.click()
+                                    window.URL.revokeObjectURL(url)
+                                  } catch (err) {
+                                    console.error('Erro ao baixar:', err)
+                                    // Fallback simples
+                                    window.open(caso.imagemUrl, '_blank')
+                                  }
+                                }}
+                              >
+                                <span>📥</span> BAIXAR FOTO
+                              </Button>
+                            </div>
                           </div>
                         )}
 
