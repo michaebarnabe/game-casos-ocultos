@@ -34,12 +34,13 @@ function App() {
     document.documentElement.setAttribute('data-theme', theme || 'dark')
   }, [theme])
   
-  const isTelaInvalida = (screen === 'mestre' || screen === 'solucao' || screen === 'acusacao') && !caso
-  
-  if (isTelaInvalida) {
-    console.log('Resetando jogo - tela inválida')
-    useGameStore.getState().resetGame()
-  }
+  useEffect(() => {
+    const isTelaInvalida = (screen === 'mestre' || screen === 'solucao' || screen === 'acusacao') && !caso
+    if (isTelaInvalida) {
+      console.log('Resetando jogo - tela inválida')
+      useGameStore.getState().resetGame()
+    }
+  }, [screen, caso])
   
   const screens = {
     home: <HomeScreen />,

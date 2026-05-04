@@ -8,7 +8,7 @@ Crie um caso para o jogo "Caso Oculto" em formato JSON EXATO (sem markdown, sem 
 Requisitos do JSON:
 - id: formato "caso-XXX" (número sequencial)
 - titulo: título chamativo em português
-- categoria: categoria do crime (ex: assassinato, sequestro, terror, etc.)
+- categoria: categoria do crime. USE APENAS UMA PALAVRA SIMPLES (Ex: Assassinato, Sequestro, Roubo, Crime, Misterio). NUNCA use underscores ou nomes compostos complexos.
 - nivel: nível de dificuldade (facil, medio, dificil, extremo)
 - resumo: 2-3 frases contando a história (em português)
 - crime: tipo do crime

@@ -18,7 +18,12 @@ export default function MestreScreen() {
     interrogarSuspeito,
     silencias,
     gameOver,
-    setScreen 
+    setScreen,
+    tempoRestante,
+    tick,
+    togglePause,
+    isPaused,
+    setTempoRestante
   } = useGameStore()
   
   const [mostrarSegredo, setMostrarSegredo] = useState(true)
@@ -28,29 +33,23 @@ export default function MestreScreen() {
   const [resultadoAcusacao, setResultadoAcusacao] = useState(null)
   const [interrogatoriosRodada, setInterrogatoriosRodada] = useState(0)
   const [cardsVirados, setCardsVirados] = useState({})
-  const [tempoRestante, setTempoRestante] = useState(60)
   const [mostrarCenaCrime, setMostrarCenaCrime] = useState(false)
   const [mostrarDetalhesOcultos, setMostrarDetalhesOcultos] = useState(false)
   
   useEffect(() => {
     setInterrogatoriosRodada(0)
-    setTempoRestante(60)
-  }, [rodada])
+    setTempoRestante(300)
+  }, [rodada, setTempoRestante])
   
   useEffect(() => {
-    if (gameOver) return
+    if (gameOver || isPaused) return
     
     const timer = setInterval(() => {
-      setTempoRestante((prev) => {
-        if (prev <= 1) {
-          return 60
-        }
-        return prev - 1
-      })
+      tick()
     }, 1000)
     
     return () => clearInterval(timer)
-  }, [gameOver, rodada])
+  }, [gameOver, rodada, isPaused, tick])
   
   const formatarTempo = (segundos) => {
     const mins = Math.floor(segundos / 60)
@@ -99,13 +98,17 @@ export default function MestreScreen() {
               <span className="font-bold text-lg" style={{ color: '#bf9b30', fontFamily: 'Poppins' }}>CASO OCULTO</span>
             </div>
             <div className="flex items-center gap-3">
-              <div className={`flex items-center gap-2 px-3 py-1 rounded-full ${tempoRestante <= 10 ? 'bg-accent-red/20' : 'bg-bg-tertiary'}`}>
+              <button 
+                onClick={togglePause}
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-bg-tertiary hover:bg-bg-secondary transition-colors"
+                title={isPaused ? "Retomar" : "Pausar"}
+              >
+                {isPaused ? '▶️' : '⏸️'}
+              </button>
+              <div className={`flex items-center gap-2 px-3 py-1 rounded-full ${tempoRestante <= 10 ? 'bg-accent-red/20' : 'bg-bg-tertiary'} ${isPaused ? 'opacity-50' : ''}`}>
                 <span className="text-lg">⏱</span>
-                <span className={`font-bold ${tempoRestante <= 10 ? 'text-accent-red' : 'text-text-primary'}`}>
+                <span className={`font-bold ${tempoRestante <= 15 ? 'text-accent-red' : 'text-text-primary'}`}>
                   {formatarTempo(tempoRestante)}
-                </span>
-                <span className="text-xs font-bold" style={{ color: '#bf9b30' }}>
-                  {Math.round((tempoRestante / 60) * 100)}%
                 </span>
               </div>
               <Badge variant="red">RODADA {rodada}</Badge>

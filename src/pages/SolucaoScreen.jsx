@@ -1,14 +1,18 @@
 import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { Button, Card, Badge } from '../components/UI'
+import { useEffect } from 'react'
 
 export default function SolucaoScreen() {
   const { caso, setScreen } = useGameStore()
   
-  if (!caso) {
-    useGameStore.getState().resetGame()
-    return null
-  }
+  useEffect(() => {
+    if (!caso) {
+      useGameStore.getState().resetGame()
+    }
+  }, [caso])
+  
+  if (!caso) return null
   
   return (
     <div className="min-h-screen bg-bg-primary p-4 pb-28">

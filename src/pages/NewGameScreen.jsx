@@ -4,6 +4,7 @@ import { useGameStore } from '../store/gameStore'
 import { Button } from '../components/UI'
 import { listarCasos, categorias } from '../cases'
 import { gerarCasoDeepSeek } from '../utils/geradorAI'
+import { useCallback } from 'react'
 
 export default function NewGameScreen() {
   const { criarNovoJogo } = useGameStore()
@@ -15,54 +16,51 @@ export default function NewGameScreen() {
   
   const [availableCategorias, setAvailableCategorias] = useState(categorias)
   
-  useEffect(() => {
-    async function loadCasos() {
-      const casos = await listarCasos()
-      
-      // Mapeamento de emojis para categorias comuns e novas
-      const emojiMap = {
-        todos: '🎭',
-        assassinato: '🔪',
-        sequestro: '🔐',
-        roubo: '💎',
-        misterio: '❓',
-        engano: '🎭',
-        terror: '👻',
-        espionagem: '🕵️‍♂️',
-        'crime-financeiro': '💰',
-        cybercrime: '💻',
-        politica: '🏛️',
-        vinganca: '🔥'
-      }
-
-      // Coletar categorias únicas presentes nos casos
-      const catsInCases = [...new Set(casos.map(c => c.categoria))].filter(Boolean)
-      
-      const dynamicCats = [
-        { id: 'todos', nome: 'Todos', emoji: '🎭' },
-        ...catsInCases.map(cat => ({
-          id: cat,
-          nome: cat.charAt(0).toUpperCase() + cat.slice(1).replace(/-/g, ' '),
-          emoji: emojiMap[cat.toLowerCase()] || '📂'
-        }))
-      ]
-
-      // Evitar duplicatas se a categoria já estiver na lista fixa
-      const uniqueDynamicCats = dynamicCats.filter((cat, index, self) =>
-        index === self.findIndex((t) => t.id === cat.id)
-      )
-
-      setAvailableCategorias(uniqueDynamicCats)
-
-      // Filtrar casos: só exibe se uma categoria específica for selecionada
-      if (categoriaSelecionada === 'todos') {
-        setCasosFiltrados([]) // Não mostra nada por padrão
-      } else {
-        setCasosFiltrados(casos.filter(c => c.categoria === categoriaSelecionada))
-      }
+  const loadCasos = useCallback(async () => {
+    const casos = await listarCasos()
+    
+    const emojiMap = {
+      todos: '🎭',
+      assassinato: '🔪',
+      sequestro: '🔐',
+      roubo: '💎',
+      misterio: '❓',
+      engano: '🎭',
+      terror: '👻',
+      espionagem: '🕵️‍♂️',
+      'crime-financeiro': '💰',
+      cybercrime: '💻',
+      politica: '🏛️',
+      vinganca: '🔥'
     }
-    loadCasos()
+
+    const catsInCases = [...new Set(casos.map(c => c.categoria))].filter(Boolean)
+    
+    const dynamicCats = [
+      { id: 'todos', nome: 'Todos', emoji: '🎭' },
+      ...catsInCases.map(cat => ({
+        id: cat,
+        nome: cat.charAt(0).toUpperCase() + cat.slice(1).replace(/-/g, ' '),
+        emoji: emojiMap[cat.toLowerCase()] || '📂'
+      }))
+    ]
+
+    const uniqueDynamicCats = dynamicCats.filter((cat, index, self) =>
+      index === self.findIndex((t) => t.id === cat.id)
+    )
+
+    setAvailableCategorias(uniqueDynamicCats)
+
+    if (categoriaSelecionada === 'todos') {
+      setCasosFiltrados([])
+    } else {
+      setCasosFiltrados(casos.filter(c => c.categoria === categoriaSelecionada))
+    }
   }, [categoriaSelecionada])
+  
+  useEffect(() => {
+    loadCasos()
+  }, [loadCasos])
 
   
   const handleIniciar = async () => {
@@ -97,6 +95,7 @@ const handleGerarCaso = async () => {
       alert(`Erro: ${error.message || error.toString()}`)
     } finally {
       setGerando(false)
+      loadCasos()
     }
   }
   

@@ -24,7 +24,9 @@ const initialState = {
     nivel: 'medio',
     tema: 'aleatorio',
     theme: 'dark'
-  }
+  },
+  tempoRestante: 300,
+  isPaused: false
 }
 
 export const useGameStore = create(
@@ -331,6 +333,16 @@ const nomeSuspeito = suspeitoInfo.nome
           return { correto: false }
         }
       },
+      
+      setTempoRestante: (tempo) => set({ tempoRestante: tempo }),
+      
+      tick: () => set((state) => {
+        if (state.isPaused || state.gameOver) return {}
+        if (state.tempoRestante <= 0) return { tempoRestante: 300 } 
+        return { tempoRestante: state.tempoRestante - 1 }
+      }),
+      
+      togglePause: () => set((state) => ({ isPaused: !state.isPaused })),
     }),
     {
       name: 'caso-oculto-storage'
