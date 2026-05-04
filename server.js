@@ -51,22 +51,25 @@ async function uploadJSON(key, data) {
 }
 
 async function uploadImage(key, imageUrl) {
+  console.log(`[R2] Iniciando download da imagem: ${imageUrl}`)
   const response = await fetch(imageUrl)
-  if (!response.ok) throw new Error(`Falha ao baixar imagem: ${response.statusText}`)
+  if (!response.ok) {
+    throw new Error(`Falha ao baixar imagem do Pollinations: ${response.status} ${response.statusText}`)
+  }
   
   const arrayBuffer = await response.arrayBuffer()
   const buffer = Buffer.from(arrayBuffer)
+  console.log(`[R2] Imagem baixada. Tamanho: ${(buffer.length / 1024).toFixed(2)} KB. Fazendo upload para: ${key}`)
 
-  const upload = new Upload({
-    client: s3Client,
-    params: {
-      Bucket: BUCKET,
-      Key: key,
-      Body: buffer,
-      ContentType: response.headers.get('content-type') || 'image/jpeg',
-    },
-  })
-  await upload.done()
+  // Usando PutObjectCommand direto para maior controle de erro em arquivos menores
+  await s3Client.send(new PutObjectCommand({
+    Bucket: BUCKET,
+    Key: key,
+    Body: buffer,
+    ContentType: response.headers.get('content-type') || 'image/jpeg',
+  }))
+  
+  console.log(`[R2] Upload concluído com sucesso: ${key}`)
 }
 
 async function getJSON(key) {

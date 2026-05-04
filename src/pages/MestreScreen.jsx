@@ -519,12 +519,28 @@ export default function MestreScreen() {
                   <div className="w-8 h-px bg-noir-gold/30 mx-auto" />
                 </div>
                 
-                <Card variant="glass" className="p-6 mb-8 relative">
-                   <p className="text-sm leading-relaxed text-white/70 italic">
-                    "{resultadoInterrogatorio.mensagem}"
-                  </p>
-                  <div className="absolute -top-3 -left-3 text-4xl text-noir-gold/10 font-serif">"</div>
-                </Card>
+                <div className="space-y-4 mb-8">
+                  {resultadoInterrogatorio.pergunta && (
+                    <div className="text-left">
+                      <span className="text-[10px] text-noir-gold/50 uppercase tracking-widest font-bold block mb-1">Interrogatório:</span>
+                      <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
+                        <p className="text-xs text-white/80 font-medium">
+                          — {resultadoInterrogatorio.pergunta}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className="text-left">
+                    {resultadoInterrogatorio.pergunta && <span className="text-[10px] text-noir-gold/50 uppercase tracking-widest font-bold block mb-1">Resposta:</span>}
+                    <Card variant="glass" className="p-5 relative overflow-hidden border-noir-gold/20">
+                      <p className="text-sm leading-relaxed text-white/90 italic relative z-10">
+                        "{resultadoInterrogatorio.mensagem}"
+                      </p>
+                      <div className="absolute -top-4 -right-4 text-7xl text-noir-gold/5 font-serif select-none">"</div>
+                    </Card>
+                  </div>
+                </div>
                 
                 <Button
                   variant="noir"

@@ -107,8 +107,7 @@ export async function gerarCasoDeepSeek(numeroCaso) {
     caso.id = `caso-${numeroCaso.toString().padStart(3, '0')}`
     caso.culpadoId = 'sus-001'
     
-    const port = window.location.port
-    const isDev = port === '5173' || port === '5174' || port === '5175'
+    const isDev = import.meta.env.DEV
     const slug = caso.titulo
       .toLowerCase()
       .normalize('NFD')
