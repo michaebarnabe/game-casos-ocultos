@@ -1,4 +1,4 @@
-import { listObjects, getJSON } from './utils/r2Client'
+import { listObjects, getJSON } from './utils/r2Client.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
