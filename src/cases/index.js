@@ -1,4 +1,4 @@
-const ACCESS_SECRET = import.meta.env.VITE_ACCESS_SECRET || ''
+
 
 const categorias = [
   { id: 'todos', nome: 'Todos', emoji: '🎭' },
@@ -11,12 +11,17 @@ const categorias = [
 
 let casosCache = null
 
+import { useGameStore } from '../store/gameStore'
+
 export async function fetchCasos() {
   if (casosCache) return casosCache
   
+  const { accessKey } = useGameStore.getState()
+  const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
+  
   try {
     const response = await fetch('/api/listar-casos', {
-      headers: { 'x-access-key': ACCESS_SECRET }
+      headers: { 'x-access-key': key }
     })
     if (!response.ok) throw new Error('Falha ao buscar casos')
     casosCache = await response.json()
@@ -26,6 +31,7 @@ export async function fetchCasos() {
     return []
   }
 }
+
 
 export async function listarCasos(categoria = 'todos') {
   const casos = await fetchCasos()

@@ -1,5 +1,5 @@
 const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY || ''
-const ACCESS_SECRET = import.meta.env.VITE_ACCESS_SECRET || ''
+import { useGameStore } from '../store/gameStore'
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
 
 const MODELO_CASO = `
@@ -192,14 +192,18 @@ Agora gere um caso ORIGINAL e CRIATIVO com ID "caso-${numeroCaso.toString().padS
     
     console.log('Salvando caso como:', caso.arquivoNome)
     
+    const { accessKey } = useGameStore.getState()
+    const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
+
     const saveResponse = await fetch(saveUrl, {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
-        'x-access-key': ACCESS_SECRET
+        'x-access-key': key
       },
       body: JSON.stringify(caso)
     })
+
     
     if (!saveResponse.ok) {
       const errText = await saveResponse.text()

@@ -17,10 +17,14 @@ function App() {
   
   useEffect(() => {
     const isAuth = localStorage.getItem('jogo_autenticado') === 'true'
-    if (isAuth && !autenticado) {
-      setAutenticado(true)
+    const savedKey = localStorage.getItem('jogo_key')
+    
+    if (isAuth) {
+      if (!autenticado) setAutenticado(true)
+      if (savedKey) useGameStore.getState().setAccessKey(savedKey)
     }
   }, [])
+
   
   if (!autenticado) {
     return <LoginScreen />

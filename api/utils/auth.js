@@ -1,10 +1,17 @@
-const ACCESS_SECRET = process.env.ACCESS_SECRET
+const ACCESS_SECRET = process.env.ACCESS_SECRET || process.env.VITE_ACCESS_SECRET
 
 export function checkAuth(req) {
   const headers = req.headers
-  const authHeader = headers.get('x-access-key') || headers.get('X-Access-Key') || headers['x-access-key'] || headers['X-Access-Key']
+  let authHeader = ''
+  
+  if (typeof headers.get === 'function') {
+    authHeader = headers.get('x-access-key') || headers.get('X-Access-Key')
+  } else {
+    authHeader = headers['x-access-key'] || headers['X-Access-Key']
+  }
   
   if (!ACCESS_SECRET) {
+    console.log('Sem chave configurada - modo desenvolvimento')
     return { valid: true, message: 'Sem chave configurada - modo desenvolvimento' }
   }
   

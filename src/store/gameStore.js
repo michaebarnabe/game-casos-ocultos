@@ -16,6 +16,7 @@ const initialState = {
   gameOver: false,
   vitoria: null,
   autenticado: false,
+  accessKey: null,
   config: {
     som: true,
     vibracao: true,
@@ -46,6 +47,8 @@ export const useGameStore = create(
       })),
       
       setAutenticado: (valor) => set({ autenticado: valor }),
+      
+      setAccessKey: (key) => set({ accessKey: key }),
       
       criarNovoJogo: async (casoId) => {
         const novoCaso = await carregarCaso(casoId)

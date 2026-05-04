@@ -3,14 +3,15 @@ import { Upload } from '@aws-sdk/lib-storage'
 
 const s3Client = new S3Client({
   region: 'auto',
-  endpoint: process.env.R2_ENDPOINT || 'https://bbb5b2434106b73a914768aaa82760bc.r2.cloudflarestorage.com',
+  endpoint: process.env.R2_ENDPOINT || process.env.VITE_R2_ENDPOINT || 'https://bbb5b2434106b73a914768aaa82760bc.r2.cloudflarestorage.com',
   credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+    accessKeyId: process.env.R2_ACCESS_KEY_ID || process.env.VITE_R2_ACCESS_KEY_ID,
+    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || process.env.VITE_R2_SECRET_ACCESS_KEY,
   },
 })
 
-const BUCKET = process.env.R2_BUCKET_NAME || 'game-caso-oculto-json'
+const BUCKET = process.env.R2_BUCKET || process.env.VITE_R2_BUCKET || 'game-caso-oculto-json'
+
 
 export async function uploadJSON(key, data) {
   const upload = new Upload({

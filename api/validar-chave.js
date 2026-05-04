@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   }
 
   const { chave } = req.body
-  const ACCESS_SECRET = process.env.ACCESS_SECRET
+  const ACCESS_SECRET = process.env.ACCESS_SECRET || process.env.VITE_ACCESS_SECRET
 
   if (!ACCESS_SECRET) {
     return res.status(500).json({ valida: false, mensagem: 'Servidor não configurado' })

@@ -9,6 +9,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false)
 
   const setAutenticado = useGameStore((state) => state.setAutenticado)
+  const setAccessKey = useGameStore((state) => state.setAccessKey)
   const ACCESS_SECRET = import.meta.env.VITE_ACCESS_SECRET
 
   const handleLogin = async (e) => {
@@ -27,6 +28,8 @@ export default function LoginScreen() {
 
       if (data.valida) {
         localStorage.setItem('jogo_autenticado', 'true')
+        localStorage.setItem('jogo_key', chave)
+        setAccessKey(chave)
         setAutenticado(true)
       } else {
         setErro(data.mensagem || 'Chave inválida')
@@ -34,11 +37,14 @@ export default function LoginScreen() {
     } catch (err) {
       if (ACCESS_SECRET && chave === ACCESS_SECRET) {
         localStorage.setItem('jogo_autenticado', 'true')
+        localStorage.setItem('jogo_key', chave)
+        setAccessKey(chave)
         setAutenticado(true)
       } else {
         setErro('Erro ao validar. Tente novamente.')
       }
     } finally {
+
       setLoading(false)
     }
   }
