@@ -555,7 +555,10 @@ export default function DetectiveScreen() {
                   </div>
                 </Card>
 
-                <Button variant="noir" className="w-full py-4" onClick={() => window.location.reload()}>
+                <Button variant="noir" className="w-full py-4" onClick={() => {
+                  useGameStore.getState().resetGame()
+                  setScreen('home')
+                }}>
                   VOLTAR AO MENU
                 </Button>
               </div>
