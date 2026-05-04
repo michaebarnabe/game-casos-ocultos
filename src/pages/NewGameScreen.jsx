@@ -54,9 +54,9 @@ export default function NewGameScreen() {
 
       setAvailableCategorias(uniqueDynamicCats)
 
-      // Filtrar casos para a categoria selecionada
+      // Filtrar casos: só exibe se uma categoria específica for selecionada
       if (categoriaSelecionada === 'todos') {
-        setCasosFiltrados(casos)
+        setCasosFiltrados([]) // Não mostra nada por padrão
       } else {
         setCasosFiltrados(casos.filter(c => c.categoria === categoriaSelecionada))
       }
@@ -137,9 +137,11 @@ const handleGerarCaso = async () => {
         
         <div className="space-y-4">
           {casosFiltrados.length === 0 ? (
-            <div className="text-center py-8">
+            <div className="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-[#5d4a1b]" style={{ backgroundColor: '#0a0a0a50' }}>
               <p className="text-text-secondary" style={{ fontFamily: 'Poppins' }}>
-                Nenhum caso encontrado nesta categoria
+                {categoriaSelecionada === 'todos' 
+                  ? '🔍 Selecione uma categoria acima para listar os casos disponíveis'
+                  : '📂 Nenhum caso encontrado nesta categoria'}
               </p>
             </div>
           ) : (

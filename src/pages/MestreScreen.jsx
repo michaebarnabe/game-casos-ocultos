@@ -29,6 +29,8 @@ export default function MestreScreen() {
   const [interrogatoriosRodada, setInterrogatoriosRodada] = useState(0)
   const [cardsVirados, setCardsVirados] = useState({})
   const [tempoRestante, setTempoRestante] = useState(60)
+  const [mostrarCenaCrime, setMostrarCenaCrime] = useState(false)
+  const [mostrarDetalhesOcultos, setMostrarDetalhesOcultos] = useState(false)
   
   useEffect(() => {
     setInterrogatoriosRodada(0)
@@ -125,6 +127,55 @@ export default function MestreScreen() {
             {caso.resumo}
           </p>
         </div>
+
+        {caso.cenaCrime && (
+          <div className="mt-4 p-4 rounded-xl" style={{ backgroundColor: '#0a0a0a', border: '2px solid #bf9b30' }}>
+            <button
+              onClick={() => setMostrarCenaCrime(!mostrarCenaCrime)}
+              className="w-full flex items-center justify-between"
+            >
+              <h3 className="font-bold text-sm uppercase" style={{ color: '#bf9b30', fontFamily: 'Poppins' }}>
+                {mostrarCenaCrime ? '▼' : '▶'} Descrição da Cena
+              </h3>
+              <span className="text-xs" style={{ color: '#bf9b30' }}>📍 Local: {caso.local}</span>
+            </button>
+            
+            <AnimatePresence>
+              {mostrarCenaCrime && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="mt-3 overflow-hidden"
+                >
+                  <p className="text-sm leading-relaxed italic border-l-4 border-[#bf9b30] pl-3 py-1 mb-4" style={{ color: '#e0e0e0', fontFamily: 'Poppins', backgroundColor: '#ffffff05' }}>
+                    "{caso.cenaCrime.descricaoGeral}"
+                  </p>
+                  
+                  <div className="pt-3 border-t border-[#262626]">
+                    <button 
+                      onClick={() => setMostrarDetalhesOcultos(!mostrarDetalhesOcultos)}
+                      className="text-xs font-bold uppercase py-1 px-3 rounded-full border border-[#bf9b30] mb-3 transition-colors hover:bg-[#bf9b30] hover:text-black"
+                      style={{ color: '#bf9b30' }}
+                    >
+                      {mostrarDetalhesOcultos ? 'Esconder Detalhes Ocultos' : '👁️ Ver Detalhes Ocultos (Investigação)'}
+                    </button>
+                    
+                    {mostrarDetalhesOcultos && (
+                      <ul className="space-y-2 mt-2">
+                        {caso.cenaCrime.detalhesOcultos.map((detalhe, i) => (
+                          <li key={i} className="text-xs flex gap-2" style={{ color: '#a0a0a0' }}>
+                            <span style={{ color: '#bf9b30' }}>•</span> {detalhe}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
         
         <div className="mt-4 p-4 rounded-xl" style={{ backgroundColor: '#0a0a0a', border: '2px solid #5d4a1b' }}>
           <div className="flex items-center justify-between mb-3">

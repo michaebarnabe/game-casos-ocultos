@@ -18,6 +18,9 @@ Requisitos do JSON:
 - local: local do crime (deve ser o primeiro na lista de locais)
 - objeto: objeto relacionado ao crime
 - motivo: motivo do crime
+- cenaCrime: objeto contendo:
+  - descricaoGeral: Texto rico (2 parágrafos) descrevendo o local, clima, cheiros e visual da cena do crime. Deve incluir detalhes atmosféricos e algumas pistas falsas (red herrings) para confundir.
+  - detalhesOcultos: Array de 3-4 strings com informações que o Mestre só deve revelar se os detetives "investigarem a fundo" ou usarem equipamentos específicos.
 - suspeitos: array de 6 objetos com id, nome e profissao (primeiro é sempre o culpado)
 - locais: array de 6 locais diferentes
 - objetos: array de 6 objetos diferentes
