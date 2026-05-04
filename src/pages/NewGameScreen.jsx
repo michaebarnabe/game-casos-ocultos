@@ -4,7 +4,6 @@ import { useGameStore } from '../store/gameStore'
 import { Button, Card } from '../components/UI'
 import { listarCasos, categorias } from '../cases'
 import { gerarCasoDeepSeek } from '../utils/geradorAI'
-import { useCallback } from 'react'
 import noirBg from '../assets/noir-bg.png'
 
 export default function NewGameScreen() {
@@ -269,6 +268,7 @@ export default function NewGameScreen() {
           </div>
         </div>
       </motion.div>
+
       {/* Role Selection Modal */}
       <AnimatePresence>
         {mostrarRoleModal && (
