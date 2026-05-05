@@ -1,5 +1,6 @@
 const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY || ''
 import { useGameStore } from '../store/gameStore'
+import { invalidarCache } from '../cases'
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
 
 const MODELO_CASO = `
@@ -220,6 +221,9 @@ export async function gerarCasoDeepSeek(numeroCaso, onProgress = () => {}) {
     
     const saveResult = await saveResponse.json()
     console.log('Caso salvo:', saveResult)
+
+    // Invalida o cache para que loadCasos() busque a lista atualizada do servidor
+    invalidarCache()
     
     onProgress('concluido', 100, `Caso "${caso.titulo}" registrado com sucesso.`)
     

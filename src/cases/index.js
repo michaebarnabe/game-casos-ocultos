@@ -1,5 +1,3 @@
-
-
 const categorias = [
   { id: 'todos', nome: 'Todos', emoji: '🎭' },
   { id: 'assassinato', nome: 'Assassinato', emoji: '🔪' },
@@ -13,6 +11,11 @@ let casosCache = null
 
 import { useGameStore } from '../store/gameStore'
 
+/** Descarta o cache forçando uma nova busca no servidor na próxima chamada. */
+export function invalidarCache() {
+  casosCache = null
+}
+
 export async function fetchCasos() {
   if (casosCache) return casosCache
   
@@ -20,7 +23,9 @@ export async function fetchCasos() {
   const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
   
   try {
-    const response = await fetch('/api/listar-casos', {
+    // cache-busting param prevents the browser from serving a stale response
+    const ts = Date.now()
+    const response = await fetch(`/api/listar-casos?t=${ts}`, {
       headers: { 'x-access-key': key }
     })
     if (!response.ok) throw new Error('Falha ao buscar casos')
