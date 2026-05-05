@@ -134,7 +134,7 @@ export default function NewGameScreen() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="relative z-10 max-w-2xl mx-auto"
+        className="relative z-10 max-w-2xl mx-auto pb-52"
       >
         <header className="text-center mb-10">
           <motion.div
@@ -255,13 +255,15 @@ export default function NewGameScreen() {
         </div>
         
         {/* Action Bar */}
-        <div className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-noir-black via-noir-black/90 to-transparent z-20">
-          <div className="max-w-2xl mx-auto space-y-4">
+        <div className="fixed bottom-0 left-0 right-0 z-20">
+          {/* Glass blur layer — cards scroll behind this */}
+          <div className="absolute inset-0 bg-gradient-to-t from-noir-black via-noir-black/95 to-transparent backdrop-blur-sm" />
+          <div className="relative max-w-2xl mx-auto px-6 pt-6 pb-8 space-y-3">
             <div className="flex gap-3">
               <Button
                 variant="ghost"
                 onClick={() => setScreen('home')}
-                className="flex-1"
+                className="flex-1 !py-4 text-sm"
               >
                 Voltar
               </Button>
@@ -269,7 +271,7 @@ export default function NewGameScreen() {
                 variant="noir"
                 onClick={handleIniciar}
                 disabled={!casoSelecionado || loading}
-                className="flex-[2]"
+                className="flex-[2] !py-4 text-sm"
               >
                 {loading ? 'Preparando dossiê...' : 'Iniciar Investigação'}
               </Button>
