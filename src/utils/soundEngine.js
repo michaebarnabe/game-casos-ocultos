@@ -18,10 +18,28 @@ class SoundEngine {
     this._ctx          = null
     this._ambient      = null
     this._ambientStarted = false
+    this._ambientQueued  = false   // waiting for first user click
     this._sfxVolume    = 0.7
     this._musicVolume  = 0.25
     this._howls        = {}
     this._initHowls()
+    this._registerClickUnlock()
+  }
+
+  // ── Register a one-time document click listener to unlock AudioContext + ambient
+  _registerClickUnlock() {
+    const unlock = () => {
+      // Unlock Web Audio API (needed on iOS / some Chrome versions)
+      if (this._ctx && this._ctx.state === 'suspended') {
+        this._ctx.resume()
+      }
+      // Start ambient if it was queued
+      if (this._ambientQueued && !this._ambientStarted) {
+        this._playAmbient()
+      }
+      document.removeEventListener('click', unlock)
+    }
+    document.addEventListener('click', unlock)
   }
 
   // ── Init real Howl instances ───────────────────────────────────────────────
@@ -73,6 +91,8 @@ class SoundEngine {
     this._musicEnabled = !this._musicEnabled
     localStorage.setItem('caso-music-enabled', this._musicEnabled)
     if (this._musicEnabled) {
+      // Re-register click unlock in case it was removed
+      this._registerClickUnlock()
       this.startAmbient()
     } else {
       this.stopAmbient()
@@ -81,15 +101,30 @@ class SoundEngine {
   }
 
   // ── Ambient Music ─────────────────────────────────────────────────────────
+  // Queue ambient to start. If already had a user gesture, plays immediately.
+  // Otherwise, plays on next document click (browser autoplay policy).
   startAmbient() {
+    if (!this._musicEnabled) return
+    if (this._ambientStarted) return
+    this._ambientQueued = true
+    // Try immediate play (works if user already interacted with the page)
+    this._playAmbient()
+  }
+
+  _playAmbient() {
     if (!this._musicEnabled || this._ambientStarted) return
+    if (!this._ambient) return
     this._ambientStarted = true
-    this._ambient.play()
-    this._ambient.fade(0, this._musicVolume, 2500)
+    this._ambientQueued = false
+    const id = this._ambient.play()
+    if (id !== undefined) {
+      this._ambient.fade(0, this._musicVolume, 2500, id)
+    }
   }
 
   stopAmbient() {
     if (!this._ambientStarted) return
+    this._ambientQueued = false
     this._ambient.fade(this._musicVolume, 0, 1200)
     setTimeout(() => {
       this._ambient?.stop()
