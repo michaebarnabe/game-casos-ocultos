@@ -12,6 +12,10 @@ export default function NewGameScreen() {
   const [categoriaSelecionada, setCategoriaSelecionada] = useState('todos')
   const [loading, setLoading] = useState(false)
   const [gerando, setGerando] = useState(false)
+  const [gerandoStep, setGerandoStep] = useState('ai')
+  const [gerandoPct, setGerandoPct] = useState(0)
+  const [gerandoLog, setGerandoLog] = useState('Inicializando...')
+  const [logHistory, setLogHistory] = useState([])
   const [casosFiltrados, setCasosFiltrados] = useState([])
   const [mostrarRoleModal, setMostrarRoleModal] = useState(false)
   
@@ -91,16 +95,29 @@ export default function NewGameScreen() {
   
   const handleGerarCaso = async () => {
     setGerando(true)
+    setGerandoPct(0)
+    setGerandoStep('ai')
+    setGerandoLog('Inicializando...')
+    setLogHistory(['Inicializando sistema de geração de casos...'])
     try {
       const casosExistentes = await listarCasos()
       const numero = casosExistentes.length + 1
-      await gerarCasoDeepSeek(numero)
+      await gerarCasoDeepSeek(numero, (step, pct, log) => {
+        setGerandoStep(step)
+        setGerandoPct(pct)
+        setGerandoLog(log)
+        setLogHistory(prev => [...prev.slice(-6), `[${new Date().toLocaleTimeString()}] ${log}`])
+      })
+      // brief pause to show 100%
+      await new Promise(r => setTimeout(r, 900))
       loadCasos()
     } catch (error) {
       console.error('Erro:', error)
       alert(`Erro: ${error.message || error.toString()}`)
     } finally {
       setGerando(false)
+      setGerandoPct(0)
+      setLogHistory([])
     }
   }
   
@@ -324,6 +341,132 @@ export default function NewGameScreen() {
               >
                 CANCELAR
               </Button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Case Generation Progress Overlay ─────────────────────────────── */}
+      <AnimatePresence>
+        {gerando && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-noir-black/97 backdrop-blur-md z-[200] flex items-center justify-center p-6"
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="w-full max-w-md"
+            >
+              {/* Header */}
+              <div className="text-center mb-10">
+                <motion.div
+                  animate={{ opacity: [0.4, 1, 0.4] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="text-5xl mb-4"
+                >
+                  {gerandoStep === 'concluido' ? '✅' : gerandoStep === 'erro' ? '❌' : gerandoStep === 'imagem' ? '📷' : gerandoStep === 'salvando' ? '💾' : '🔍'}
+                </motion.div>
+                <h3 className="text-xs font-bold uppercase tracking-[0.4em] text-noir-gold mb-2">
+                  {gerandoStep === 'concluido' ? 'Caso Registrado' :
+                   gerandoStep === 'imagem'    ? 'Fotografando Cena' :
+                   gerandoStep === 'salvando'  ? 'Arquivando Dossiê' :
+                   gerandoStep === 'erro'      ? 'Falha na Operação' :
+                                                 'Consultando IA'}
+                </h3>
+                <p className="text-white/30 text-[10px] uppercase tracking-[0.2em]">
+                  Caso Oculto — Sistema de Geração de Casos
+                </p>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="mb-3">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-[10px] text-white/40 uppercase tracking-widest">Progresso</span>
+                  <span className={`text-sm font-mono font-bold ${
+                    gerandoStep === 'concluido' ? 'text-green-400' :
+                    gerandoStep === 'erro'      ? 'text-red-400'   :
+                    gerandoStep === 'imagem'    ? 'text-noir-gold' :
+                                                  'text-blue-400'
+                  }`}>
+                    {Math.round(gerandoPct)}%
+                  </span>
+                </div>
+                <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/10">
+                  <motion.div
+                    className={`h-full rounded-full ${
+                      gerandoStep === 'concluido' ? 'bg-green-500' :
+                      gerandoStep === 'erro'      ? 'bg-red-500'   :
+                      gerandoStep === 'imagem'    ? 'bg-noir-gold' :
+                      gerandoStep === 'salvando'  ? 'bg-emerald-400' :
+                                                    'bg-blue-500'
+                    }`}
+                    animate={{ width: `${gerandoPct}%` }}
+                    transition={{ duration: 0.6, ease: 'easeOut' }}
+                    style={{ width: `${gerandoPct}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Stage Indicators */}
+              <div className="flex justify-between mb-8 px-1">
+                {[
+                  { key: 'ai',       label: 'IA',      icon: '🤖' },
+                  { key: 'imagem',   label: 'Foto',    icon: '📷' },
+                  { key: 'salvando', label: 'Arquivo', icon: '💾' },
+                  { key: 'concluido',label: 'Pronto',  icon: '✅' },
+                ].map(({ key, label, icon }) => {
+                  const order = ['ai', 'imagem', 'salvando', 'concluido']
+                  const currentIdx = order.indexOf(gerandoStep)
+                  const stageIdx   = order.indexOf(key)
+                  const isDone     = stageIdx < currentIdx
+                  const isCurrent  = key === gerandoStep
+                  return (
+                    <div key={key} className="flex flex-col items-center gap-1">
+                      <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs border transition-all ${
+                        isDone    ? 'bg-green-500/20 border-green-500 text-green-400' :
+                        isCurrent ? 'bg-noir-gold/20 border-noir-gold text-noir-gold animate-pulse' :
+                                    'bg-white/5 border-white/10 text-white/20'
+                      }`}>
+                        {isDone ? '✓' : icon}
+                      </div>
+                      <span className={`text-[9px] uppercase tracking-wider ${
+                        isCurrent ? 'text-noir-gold' : isDone ? 'text-green-400' : 'text-white/20'
+                      }`}>{label}</span>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* Live Log Terminal */}
+              <div className="bg-black/60 border border-white/10 rounded-lg p-4 font-mono">
+                <div className="text-[9px] text-white/30 uppercase tracking-widest mb-3 border-b border-white/5 pb-2">
+                  ▸ Log do Sistema
+                </div>
+                <div className="space-y-1.5 min-h-[80px]">
+                  {logHistory.map((line, i) => (
+                    <motion.p
+                      key={i}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: i === logHistory.length - 1 ? 1 : 0.35 }}
+                      className={`text-[10px] leading-relaxed ${
+                        i === logHistory.length - 1 ? 'text-noir-gold' : 'text-white/30'
+                      }`}
+                    >
+                      {line}
+                    </motion.p>
+                  ))}
+                  {gerandoStep !== 'concluido' && gerandoStep !== 'erro' && (
+                    <motion.span
+                      animate={{ opacity: [1, 0] }}
+                      transition={{ duration: 0.8, repeat: Infinity }}
+                      className="inline-block w-1.5 h-3 bg-noir-gold ml-1 align-middle"
+                    />
+                  )}
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         )}

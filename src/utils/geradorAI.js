@@ -43,10 +43,16 @@ Todos os textos devem ser em português brasileiro.
 Siga exatamente o modelo de JSON abaixo, sem adicionar campos extras:
 `
 
-export async function gerarCasoDeepSeek(numeroCaso) {
+/**
+ * Gera um novo caso usando a API DeepSeek.
+ * @param {number} numeroCaso - Número sequencial do caso.
+ * @param {function} onProgress - Callback(step, percent, log) para atualizar UI.
+ *   step: 'ai' | 'imagem' | 'salvando' | 'concluido'
+ *   percent: 0-100
+ *   log: string message to display
+ */
+export async function gerarCasoDeepSeek(numeroCaso, onProgress = () => {}) {
   console.log('INICIANDO gerarCasoDeepSeek', numeroCaso)
-
-
 
   const niveis = ['facil', 'medio', 'dificil', 'extremo']
   const categoriasBase = ['assassinato', 'sequestro', 'roubo', 'misterio', 'engano', 'terror', 'espionagem']
@@ -66,6 +72,26 @@ export async function gerarCasoDeepSeek(numeroCaso) {
   Crie um caso TOTALMENTE ORIGINAL e desafiador. Se o nível for DIFICIL ou EXTREMO, as pistas devem ser mais enigmáticas e o culpado deve ter um álibi mais complexo.`
 
   try {
+    // ── ETAPA 1: Consultar a IA ─────────────────────────────────────────────
+    onProgress('ai', 5, 'Acessando arquivos confidenciais da agência...')
+
+    // Simulate incremental progress while awaiting the slow AI call
+    let aiPct = 5
+    const aiTicker = setInterval(() => {
+      if (aiPct < 55) {
+        aiPct += Math.random() * 3
+        const logs = [
+          'Analisando padrões criminais...',
+          'Montando perfil dos suspeitos...',
+          'Cruzando registros do banco de dados...',
+          'Verificando histórico das testemunhas...',
+          'Construindo linha do tempo do crime...',
+          'Gerando alibis e contradições...',
+        ]
+        onProgress('ai', Math.min(aiPct, 55), logs[Math.floor(aiPct / 10) % logs.length])
+      }
+    }, 1800)
+
     const response = await fetch(DEEPSEEK_API_URL, {
       method: 'POST',
       headers: {
@@ -89,11 +115,14 @@ export async function gerarCasoDeepSeek(numeroCaso) {
       })
     })
 
+    clearInterval(aiTicker)
 
     if (!response.ok) {
       const errorData = await response.json()
       throw new Error(errorData.error?.message || 'Erro na API')
     }
+
+    onProgress('ai', 60, 'Dossiê do caso recebido. Validando dados...')
 
     const data = await response.json()
     const content = data.choices[0].message.content.trim()
@@ -116,26 +145,27 @@ export async function gerarCasoDeepSeek(numeroCaso) {
       .replace(/(^-|-$)/g, '')
     
     caso.arquivoNome = `${caso.id}-${slug}.json`
-    
-    const saveUrl = isDev 
-      ? 'http://localhost:3001/api/salvar-caso' 
-      : '/api/salvar-caso'
-    
-    console.log('Salvando caso como:', caso.arquivoNome)
-    
-    const { accessKey } = useGameStore.getState()
-    const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
 
-    // 1. Salvar a Imagem no R2 primeiro
+    // ── ETAPA 2: Gerar e salvar imagem ────────────────────────────────────
+    onProgress('imagem', 65, `Fotografando a cena do crime: "${caso.titulo}"...`)
+    
     if (caso.promptVisual) {
       try {
         const imageFileName = `${caso.id}-scena.jpg`
-        // URL simplificada conforme solicitado
-        // URL com parâmetros de alta qualidade (flux model, 1024x1024)
-        const polliUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(caso.promptVisual + " cinematic noir photography, highly detailed, photorealistic, 8k, masterpiece") }?width=1024&height=1024&model=flux&nologo=true&seed=${Math.floor(Math.random() * 10000)}`
+        const polliUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(caso.promptVisual + " cinematic noir photography, highly detailed, photorealistic, 8k, masterpiece")}?width=1024&height=1024&model=flux&nologo=true&seed=${Math.floor(Math.random() * 10000)}`
         
-        console.log('Solicitando salvamento de imagem no R2:', polliUrl)
+        // Tick progress while image generates
+        let imgPct = 65
+        const imgTicker = setInterval(() => {
+          if (imgPct < 82) {
+            imgPct += 1.5
+            onProgress('imagem', Math.min(imgPct, 82), 'Revelando foto da cena do crime...')
+          }
+        }, 1200)
+
         const imgSaveUrl = isDev ? 'http://localhost:3001/api/salvar-imagem' : '/api/salvar-imagem'
+        const { accessKey } = useGameStore.getState()
+        const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
         
         const imgResp = await fetch(imgSaveUrl, {
           method: 'POST',
@@ -149,22 +179,31 @@ export async function gerarCasoDeepSeek(numeroCaso) {
           })
         })
         
+        clearInterval(imgTicker)
+
         if (!imgResp.ok) {
           const imgErr = await imgResp.text()
           console.error('Erro resposta servidor R2:', imgErr)
-          // Fallback: usar a URL do Pollinations diretamente se o R2 falhar
           caso.imagemUrl = polliUrl
+          onProgress('imagem', 83, 'Imagem arquivada localmente (fallback).')
         } else {
-          console.log('Imagem salva com sucesso no R2')
           const baseUrl = isDev ? 'http://localhost:3001' : window.location.origin
           caso.imagemUrl = `${baseUrl}/api/imagem/imagens/${imageFileName}`
+          onProgress('imagem', 85, 'Foto da cena arquivada no cofre da agência.')
         }
       } catch (imgError) {
         console.error('Erro crítico ao salvar imagem no R2:', imgError)
+        onProgress('imagem', 83, 'Imagem indisponível, continuando...')
       }
     }
 
-    // 2. Salvar o JSON do Caso
+    // ── ETAPA 3: Salvar JSON ──────────────────────────────────────────────
+    onProgress('salvando', 88, 'Lacrado e arquivado no banco de dados da agência...')
+
+    const saveUrl = isDev ? 'http://localhost:3001/api/salvar-caso' : '/api/salvar-caso'
+    const { accessKey } = useGameStore.getState()
+    const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
+
     const saveResponse = await fetch(saveUrl, {
       method: 'POST',
       headers: { 
@@ -174,7 +213,6 @@ export async function gerarCasoDeepSeek(numeroCaso) {
       body: JSON.stringify(caso)
     })
 
-    
     if (!saveResponse.ok) {
       const errText = await saveResponse.text()
       throw new Error('Erro ao salvar: ' + errText)
@@ -183,10 +221,13 @@ export async function gerarCasoDeepSeek(numeroCaso) {
     const saveResult = await saveResponse.json()
     console.log('Caso salvo:', saveResult)
     
+    onProgress('concluido', 100, `Caso "${caso.titulo}" registrado com sucesso.`)
+    
     return caso
 
   } catch (error) {
     console.error('Erro completo:', error)
+    onProgress('erro', 0, `Erro: ${error.message || 'Falha desconhecida'}`)
     throw new Error(error.message || error.toString() || 'Erro ao gerar caso')
   }
 }
