@@ -1,7 +1,5 @@
-const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY || ''
 import { useGameStore } from '../store/gameStore'
 import { invalidarCache } from '../cases'
-const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
 
 const MODELO_CASO = `
 Crie um caso para o jogo "Caso Oculto" em formato JSON EXATO (sem markdown, sem texto adicional).
@@ -93,26 +91,20 @@ export async function gerarCasoDeepSeek(numeroCaso, onProgress = () => {}) {
       }
     }, 1800)
 
-    const response = await fetch(DEEPSEEK_API_URL, {
+    const isDev = import.meta.env.DEV
+    const serverUrl = isDev ? 'http://localhost:3001/api/gerar-caso' : '/api/gerar-caso'
+    const { accessKey } = useGameStore.getState()
+    const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
+
+    const response = await fetch(serverUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+        'x-access-key': key
       },
       body: JSON.stringify({
-        model: 'deepseek-chat',
-        messages: [
-          {
-            role: 'system',
-            content: 'Você é um assistente especializado em criar cenários de jogos de investigação. Sempre responda apenas com JSON válido, sem markdown, sem texto adicional.'
-          },
-          {
-            role: 'user',
-            content: promptFinal
-          }
-        ],
-        temperature: 1.0,
-        max_tokens: 5000
+        prompt: promptFinal,
+        model: 'deepseek-chat'
       })
     })
 
@@ -137,7 +129,6 @@ export async function gerarCasoDeepSeek(numeroCaso, onProgress = () => {}) {
     caso.id = `caso-${numeroCaso.toString().padStart(3, '0')}`
     caso.culpadoId = 'sus-001'
     
-    const isDev = import.meta.env.DEV
     const slug = caso.titulo
       .toLowerCase()
       .normalize('NFD')
@@ -165,8 +156,6 @@ export async function gerarCasoDeepSeek(numeroCaso, onProgress = () => {}) {
         }, 1200)
 
         const imgSaveUrl = isDev ? 'http://localhost:3001/api/salvar-imagem' : '/api/salvar-imagem'
-        const { accessKey } = useGameStore.getState()
-        const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
         
         const imgResp = await fetch(imgSaveUrl, {
           method: 'POST',
@@ -202,8 +191,6 @@ export async function gerarCasoDeepSeek(numeroCaso, onProgress = () => {}) {
     onProgress('salvando', 88, 'Lacrado e arquivado no banco de dados da agência...')
 
     const saveUrl = isDev ? 'http://localhost:3001/api/salvar-caso' : '/api/salvar-caso'
-    const { accessKey } = useGameStore.getState()
-    const key = accessKey || import.meta.env.VITE_ACCESS_SECRET || ''
 
     const saveResponse = await fetch(saveUrl, {
       method: 'POST',

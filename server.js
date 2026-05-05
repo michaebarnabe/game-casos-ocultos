@@ -8,11 +8,12 @@ import { Upload } from '@aws-sdk/lib-storage'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const R2_ENDPOINT = process.env.VITE_R2_ENDPOINT || process.env.R2_ENDPOINT || 'https://bbb5b2434106b73a914768aaa82760bc.r2.cloudflarestorage.com'
-const R2_ACCESS_KEY_ID = process.env.VITE_R2_ACCESS_KEY_ID || process.env.R2_ACCESS_KEY_ID
-const R2_SECRET_ACCESS_KEY = process.env.VITE_R2_SECRET_ACCESS_KEY || process.env.R2_SECRET_ACCESS_KEY
-const R2_BUCKET = process.env.VITE_R2_BUCKET || process.env.R2_BUCKET_NAME || 'game-caso-oculto-json'
-const ACCESS_SECRET = process.env.VITE_ACCESS_SECRET || process.env.ACCESS_SECRET
+const R2_ENDPOINT = process.env.R2_ENDPOINT || process.env.VITE_R2_ENDPOINT || 'https://bbb5b2434106b73a914768aaa82760bc.r2.cloudflarestorage.com'
+const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID || process.env.VITE_R2_ACCESS_KEY_ID
+const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY || process.env.VITE_R2_SECRET_ACCESS_KEY
+const R2_BUCKET = process.env.R2_BUCKET || process.env.R2_BUCKET_NAME || process.env.VITE_R2_BUCKET || 'game-caso-oculto-json'
+const ACCESS_SECRET = process.env.ACCESS_SECRET || process.env.VITE_ACCESS_SECRET
+const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || process.env.VITE_DEEPSEEK_API_KEY
 
 const s3Client = new S3Client({
   region: 'auto',
@@ -121,6 +122,13 @@ app.post('/api/salvar-imagem', async (req, res) => {
   
   try {
     const { imageUrl, fileName } = req.body
+
+    // 🛡️ SEGURANÇA: Prevenção de SSRF
+    // Bloqueia qualquer tentativa de fazer o servidor buscar URLs que não sejam do Pollinations
+    if (!imageUrl || !imageUrl.startsWith('https://image.pollinations.ai/')) {
+      return res.status(400).json({ success: false, error: 'Origem da imagem não autorizada.' })
+    }
+
     const key = `imagens/${fileName}`
     await uploadImage(key, imageUrl)
     res.json({ success: true, message: `Imagem ${fileName} salva no R2!`, key })
@@ -133,6 +141,21 @@ app.post('/api/salvar-imagem', async (req, res) => {
 app.get('/api/imagem/*', async (req, res) => {
   try {
     const key = req.params[0]
+
+    // 🛡️ SEGURANÇA: Prevenção de Path Traversal
+    // Garante que o usuário só possa acessar arquivos dentro da pasta 'imagens/'
+    // e impede o uso de '..' para subir níveis de diretório
+    if (!key.startsWith('imagens/') || key.includes('..')) {
+      return res.status(403).send('Acesso negado: você só pode acessar arquivos na pasta de imagens.')
+    }
+
+    // Validação básica de extensão para garantir que são apenas imagens
+    const ext = path.extname(key).toLowerCase()
+    const validExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif']
+    if (!validExts.includes(ext)) {
+      return res.status(403).send('Acesso negado: formato de arquivo não permitido.')
+    }
+
     const response = await s3Client.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }))
     
     res.setHeader('Content-Type', response.ContentType || 'image/jpeg')
@@ -146,6 +169,46 @@ app.get('/api/imagem/*', async (req, res) => {
   } catch (error) {
     console.error('Erro ao buscar imagem:', error)
     res.status(404).send('Imagem não encontrada')
+  }
+})
+
+app.post('/api/gerar-caso', async (req, res) => {
+  const auth = checkAuth(req)
+  if (!auth.valid) return res.status(401).json({ error: auth.message })
+
+  const { prompt, model = 'deepseek-chat' } = req.body
+  
+  if (!DEEPSEEK_API_KEY) {
+    return res.status(500).json({ error: 'Configuração de IA ausente no servidor.' })
+  }
+
+  try {
+    const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: 'system', content: 'Você é um assistente especializado em criar cenários de jogos de investigação. Sempre responda apenas com JSON válido.' },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 1.0
+      })
+    })
+
+    if (!response.ok) {
+      const error = await response.json()
+      throw new Error(error.message || 'Erro na DeepSeek')
+    }
+
+    const data = await response.json()
+    res.json(data)
+  } catch (error) {
+    console.error('Erro ao gerar caso na IA:', error)
+    res.status(500).json({ error: error.message })
   }
 })
 
