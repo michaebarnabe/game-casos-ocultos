@@ -1,27 +1,51 @@
 import { Howl, Howler } from 'howler'
 
-// ─── Ambient Music (Howler.js via Pixabay CDN) ───────────────────────────────
-// Tracks are royalty-free from Pixabay (CC0). Multiple fallbacks for reliability.
-const AMBIENT_TRACKS = [
-  'https://cdn.pixabay.com/audio/2024/02/28/audio_93e41b79d2.mp3', // Dark Ambient Noir
-  'https://cdn.pixabay.com/audio/2023/10/09/audio_5778c2df5a.mp3', // Mystery Suspense
-  'https://cdn.pixabay.com/audio/2022/10/30/audio_c8c8a73467.mp3', // Crime Scene
-]
+// ─── Real Pixabay CDN Audio URLs (CC0 / Royalty-Free) ────────────────────────
+const AUDIO = {
+  interrogation: 'https://cdn.pixabay.com/audio/2025/08/07/audio_75cf15f804.mp3',
+  wrong:         'https://cdn.pixabay.com/audio/2021/08/04/audio_39b5f497b1.mp3',
+  victory:       'https://cdn.pixabay.com/audio/2025/09/09/audio_cfe42a23f8.mp3',
+  ambient: [
+    'https://cdn.pixabay.com/audio/2026/03/20/audio_96c548d32f.mp3',
+  ],
+}
 
-// ─── Sound Engine Class ───────────────────────────────────────────────────────
+// ─── Sound Engine ─────────────────────────────────────────────────────────────
 class SoundEngine {
   constructor() {
-    this._ctx = null
-    this._enabled = localStorage.getItem('caso-sound-enabled') !== 'false'
-    this._ambientVolume = 0.18
-    this._sfxVolume = 0.4
-    this._ambient = null
+    this._sfxEnabled   = localStorage.getItem('caso-sfx-enabled')     !== 'false'
+    this._musicEnabled = localStorage.getItem('caso-music-enabled')   !== 'false'
+    this._ctx          = null
+    this._ambient      = null
     this._ambientStarted = false
-    this._trackIndex = 0
-    this._initAmbient()
+    this._sfxVolume    = 0.7
+    this._musicVolume  = 0.25
+    this._howls        = {}
+    this._initHowls()
   }
 
-  // ── Web Audio Context (lazy init, requires user gesture) ──────────────────
+  // ── Init real Howl instances ───────────────────────────────────────────────
+  _initHowls() {
+    this._howls.interrogation = new Howl({
+      src: [AUDIO.interrogation], volume: this._sfxVolume, html5: true,
+    })
+    this._howls.wrong = new Howl({
+      src: [AUDIO.wrong], volume: this._sfxVolume, html5: true,
+    })
+    this._howls.victory = new Howl({
+      src: [AUDIO.victory], volume: this._sfxVolume, html5: true,
+    })
+    this._ambient = new Howl({
+      src: AUDIO.ambient,
+      loop: true,
+      volume: 0,
+      html5: true,
+      onloaderror: (id, err) => console.warn('[Sound] Ambient load error:', err),
+      onplayerror: (id, err) => console.warn('[Sound] Ambient play error:', err),
+    })
+  }
+
+  // ── Web Audio Context (for synthesized sfx) ───────────────────────────────
   get ctx() {
     if (!this._ctx) {
       const AC = window.AudioContext || window.webkitAudioContext
@@ -31,247 +55,164 @@ class SoundEngine {
   }
 
   _resume() {
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume()
-    }
+    if (this.ctx?.state === 'suspended') this.ctx.resume()
   }
 
-  // ── Ambient Music ─────────────────────────────────────────────────────────
-  _initAmbient() {
-    const tryTrack = (index) => {
-      if (index >= AMBIENT_TRACKS.length) return
-      this._ambient = new Howl({
-        src: [AMBIENT_TRACKS[index]],
-        loop: true,
-        volume: 0,
-        html5: true,
-        onloaderror: () => tryTrack(index + 1),
-        onplayerror: () => tryTrack(index + 1),
-      })
-    }
-    tryTrack(0)
+  // ── Getters ───────────────────────────────────────────────────────────────
+  get isSfxEnabled()   { return this._sfxEnabled   }
+  get isMusicEnabled() { return this._musicEnabled }
+
+  // ── Toggles (called from SettingsScreen) ─────────────────────────────────
+  toggleSfx() {
+    this._sfxEnabled = !this._sfxEnabled
+    localStorage.setItem('caso-sfx-enabled', this._sfxEnabled)
+    return this._sfxEnabled
   }
 
-  startAmbient() {
-    if (!this._enabled || this._ambientStarted) return
-    if (!this._ambient) return
-    this._ambientStarted = true
-    this._ambient.play()
-    this._ambient.fade(0, this._ambientVolume, 3000)
-  }
-
-  stopAmbient() {
-    if (!this._ambient || !this._ambientStarted) return
-    this._ambient.fade(this._ambientVolume, 0, 1500)
-    setTimeout(() => {
-      this._ambient?.stop()
-      this._ambientStarted = false
-    }, 1600)
-  }
-
-  // ── Toggle Sound ──────────────────────────────────────────────────────────
-  toggle() {
-    this._enabled = !this._enabled
-    localStorage.setItem('caso-sound-enabled', this._enabled)
-    if (this._enabled) {
+  toggleMusic() {
+    this._musicEnabled = !this._musicEnabled
+    localStorage.setItem('caso-music-enabled', this._musicEnabled)
+    if (this._musicEnabled) {
       this.startAmbient()
     } else {
       this.stopAmbient()
-      Howler.mute(true)
-      setTimeout(() => Howler.mute(false), 100) // reset after stop
     }
-    return this._enabled
+    return this._musicEnabled
   }
 
-  get isEnabled() {
-    return this._enabled
+  // ── Ambient Music ─────────────────────────────────────────────────────────
+  startAmbient() {
+    if (!this._musicEnabled || this._ambientStarted) return
+    this._ambientStarted = true
+    this._ambient.play()
+    this._ambient.fade(0, this._musicVolume, 2500)
   }
 
-  // ── SFX: Synthesized via Web Audio API ────────────────────────────────────
+  stopAmbient() {
+    if (!this._ambientStarted) return
+    this._ambient.fade(this._musicVolume, 0, 1200)
+    setTimeout(() => {
+      this._ambient?.stop()
+      this._ambientStarted = false
+    }, 1300)
+  }
 
-  /** Short UI click — high tick */
+  // ── Real SFX via Howler ───────────────────────────────────────────────────
+  interrogation() {
+    if (!this._sfxEnabled) return
+    this._howls.interrogation?.play()
+  }
+
+  wrong() {
+    if (!this._sfxEnabled) return
+    this._howls.wrong?.play()
+  }
+
+  victory() {
+    if (!this._sfxEnabled) return
+    this._howls.victory?.play()
+  }
+
+  // ── Synthesized SFX (Web Audio API) ──────────────────────────────────────
+  // Used for light UI interactions that don't warrant a full audio file
+
+  /** Short UI click */
   click() {
-    if (!this._enabled) return
+    if (!this._sfxEnabled) return
     this._resume()
-    const ctx = this.ctx
-    if (!ctx) return
+    const ctx = this.ctx; if (!ctx) return
     const t = ctx.currentTime
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
     osc.type = 'sine'
-    osc.frequency.setValueAtTime(1200, t)
+    osc.frequency.setValueAtTime(1000, t)
     osc.frequency.exponentialRampToValueAtTime(600, t + 0.04)
-    gain.gain.setValueAtTime(this._sfxVolume * 0.25, t)
+    gain.gain.setValueAtTime(0.08, t)
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04)
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.start(t)
-    osc.stop(t + 0.05)
+    osc.connect(gain); gain.connect(ctx.destination)
+    osc.start(t); osc.stop(t + 0.05)
   }
 
-  /** Card flip — swoosh with pitch glide */
+  /** Card flip — noise swoosh */
   flip() {
-    if (!this._enabled) return
+    if (!this._sfxEnabled) return
     this._resume()
-    const ctx = this.ctx
-    if (!ctx) return
+    const ctx = this.ctx; if (!ctx) return
     const t = ctx.currentTime
-
-    // Noise burst
-    const bufferSize = ctx.sampleRate * 0.12
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
-    const data = buffer.getChannelData(0)
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1
+    const bufLen = ctx.sampleRate * 0.1
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate)
+    const data = buf.getChannelData(0)
+    for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1
     const noise = ctx.createBufferSource()
-    noise.buffer = buffer
-
+    noise.buffer = buf
     const filter = ctx.createBiquadFilter()
     filter.type = 'bandpass'
-    filter.frequency.setValueAtTime(2000, t)
-    filter.frequency.exponentialRampToValueAtTime(400, t + 0.12)
-    filter.Q.value = 1.5
-
+    filter.frequency.setValueAtTime(2500, t)
+    filter.frequency.exponentialRampToValueAtTime(300, t + 0.1)
+    filter.Q.value = 1.2
     const gain = ctx.createGain()
-    gain.gain.setValueAtTime(this._sfxVolume * 0.3, t)
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12)
-
-    noise.connect(filter)
-    filter.connect(gain)
-    gain.connect(ctx.destination)
-    noise.start(t)
-    noise.stop(t + 0.13)
+    gain.gain.setValueAtTime(0.25, t)
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1)
+    noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination)
+    noise.start(t); noise.stop(t + 0.11)
   }
 
-  /** Interrogation ping — low dramatic hit */
-  interrogation() {
-    if (!this._enabled) return
-    this._resume()
-    const ctx = this.ctx
-    if (!ctx) return
-    const t = ctx.currentTime
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = 'triangle'
-    osc.frequency.setValueAtTime(220, t)
-    osc.frequency.exponentialRampToValueAtTime(110, t + 0.3)
-    gain.gain.setValueAtTime(this._sfxVolume * 0.5, t)
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3)
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.start(t)
-    osc.stop(t + 0.35)
-  }
-
-  /** Reveal clue — ascending shimmer */
+  /** Ascending arpeggio — reveal clue */
   reveal() {
-    if (!this._enabled) return
+    if (!this._sfxEnabled) return
     this._resume()
-    const ctx = this.ctx
-    if (!ctx) return
-    const notes = [523, 659, 784, 1047] // C5, E5, G5, C6
-    notes.forEach((freq, i) => {
+    const ctx = this.ctx; if (!ctx) return
+    ;[523, 659, 784, 1047].forEach((freq, i) => {
       const t = ctx.currentTime + i * 0.08
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
       osc.type = 'sine'
       osc.frequency.value = freq
       gain.gain.setValueAtTime(0, t)
-      gain.gain.linearRampToValueAtTime(this._sfxVolume * 0.35, t + 0.02)
+      gain.gain.linearRampToValueAtTime(0.18, t + 0.02)
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2)
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.start(t)
-      osc.stop(t + 0.22)
+      osc.connect(gain); gain.connect(ctx.destination)
+      osc.start(t); osc.stop(t + 0.22)
     })
   }
 
-  /** Notification — short neutral ping */
+  /** Notification ping */
   notification() {
-    if (!this._enabled) return
+    if (!this._sfxEnabled) return
     this._resume()
-    const ctx = this.ctx
-    if (!ctx) return
+    const ctx = this.ctx; if (!ctx) return
     const t = ctx.currentTime
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(880, t)
-    gain.gain.setValueAtTime(this._sfxVolume * 0.3, t)
+    osc.type = 'sine'; osc.frequency.value = 880
+    gain.gain.setValueAtTime(0.15, t)
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15)
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.start(t)
-    osc.stop(t + 0.18)
+    osc.connect(gain); gain.connect(ctx.destination)
+    osc.start(t); osc.stop(t + 0.18)
   }
 
-  /** Wrong answer — dissonant low buzz */
-  wrong() {
-    if (!this._enabled) return
-    this._resume()
-    const ctx = this.ctx
-    if (!ctx) return
-    const t = ctx.currentTime
-    ;[196, 185].forEach((freq, i) => {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.type = 'sawtooth'
-      osc.frequency.value = freq
-      gain.gain.setValueAtTime(this._sfxVolume * 0.25, t + i * 0.01)
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4)
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.start(t + i * 0.01)
-      osc.stop(t + 0.42)
-    })
-  }
-
-  /** Victory — triumphant fanfare */
-  victory() {
-    if (!this._enabled) return
-    this._resume()
-    const ctx = this.ctx
-    if (!ctx) return
-    const melody = [
-      { freq: 523, t: 0, dur: 0.15 },
-      { freq: 659, t: 0.15, dur: 0.15 },
-      { freq: 784, t: 0.3, dur: 0.15 },
-      { freq: 1047, t: 0.45, dur: 0.5 },
-    ]
-    melody.forEach(({ freq, t: offset, dur }) => {
-      const t = ctx.currentTime + offset
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.type = 'triangle'
-      osc.frequency.value = freq
-      gain.gain.setValueAtTime(this._sfxVolume * 0.5, t)
-      gain.gain.exponentialRampToValueAtTime(0.001, t + dur)
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.start(t)
-      osc.stop(t + dur + 0.05)
-    })
-  }
-
-  /** Defeat — descending doom */
+  /** Descending doom — defeat fallback if Howl not ready */
   defeat() {
-    if (!this._enabled) return
+    // Try Howl first, fall back to synth
+    if (!this._sfxEnabled) return
+    if (this._howls.wrong) {
+      this._howls.wrong.play()
+      return
+    }
     this._resume()
-    const ctx = this.ctx
-    if (!ctx) return
+    const ctx = this.ctx; if (!ctx) return
     const t = ctx.currentTime
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
     osc.type = 'sawtooth'
-    osc.frequency.setValueAtTime(220, t)
-    osc.frequency.exponentialRampToValueAtTime(55, t + 1.2)
-    gain.gain.setValueAtTime(this._sfxVolume * 0.4, t)
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 1.2)
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.start(t)
-    osc.stop(t + 1.25)
+    osc.frequency.setValueAtTime(200, t)
+    osc.frequency.exponentialRampToValueAtTime(50, t + 1.0)
+    gain.gain.setValueAtTime(0.3, t)
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 1.0)
+    osc.connect(gain); gain.connect(ctx.destination)
+    osc.start(t); osc.stop(t + 1.1)
   }
 }
 
-// ── Singleton Export ──────────────────────────────────────────────────────────
+// ── Singleton export ──────────────────────────────────────────────────────────
 export const sfx = new SoundEngine()

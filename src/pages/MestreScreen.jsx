@@ -2,7 +2,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { Button, Card, Badge, ProgressBar } from '../components/UI'
 import Card3D from '../components/Card3D'
-import SoundControl from '../components/SoundControl'
 import { useState, useEffect } from 'react'
 import noirBg from '../assets/noir-bg.png'
 import { sfx } from '../utils/soundEngine'
@@ -123,20 +122,17 @@ export default function MestreScreen() {
             </div>
             
             <div className="flex items-center justify-between pt-1">
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2 bg-noir-black/80 border border-white/5 rounded-full px-3 py-1.5 shadow-inner">
-                  <span className="text-xs text-white/40">⏳</span>
-                  <span className={`text-sm font-mono font-bold ${tempoRestante <= 30 ? 'text-accent-red animate-pulse' : 'text-noir-gold'}`}>
-                    {formatarTempo(tempoRestante)}
-                  </span>
-                  <button 
-                    onClick={() => { sfx.click(); togglePause() }}
-                    className="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
-                  >
-                    <span className="text-[8px]">{isPaused ? '▶' : '||'}</span>
-                  </button>
-                </div>
-                <SoundControl />
+              <div className="flex items-center gap-2 bg-noir-black/80 border border-white/5 rounded-full px-3 py-1.5 shadow-inner">
+                <span className="text-xs text-white/40">⏳</span>
+                <span className={`text-sm font-mono font-bold ${tempoRestante <= 30 ? 'text-accent-red animate-pulse' : 'text-noir-gold'}`}>
+                  {formatarTempo(tempoRestante)}
+                </span>
+                <button 
+                  onClick={() => { sfx.click(); togglePause() }}
+                  className="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+                >
+                  <span className="text-[8px]">{isPaused ? '▶' : '||'}</span>
+                </button>
               </div>
               <div className="bg-noir-gold text-noir-black text-[10px] font-black px-3 py-1.5 rounded-sm tracking-tighter">
                 RODADA {rodada}
