@@ -26,6 +26,25 @@ export async function uploadJSON(key, data) {
   await upload.done()
 }
 
+export async function uploadImage(key, imageUrl) {
+  const response = await fetch(imageUrl)
+  if (!response.ok) throw new Error(`Falha ao baixar imagem: ${response.statusText}`)
+  
+  const arrayBuffer = await response.arrayBuffer()
+  const buffer = Buffer.from(arrayBuffer)
+
+  const upload = new Upload({
+    client: s3Client,
+    params: {
+      Bucket: BUCKET,
+      Key: key,
+      Body: buffer,
+      ContentType: response.headers.get('content-type') || 'image/jpeg',
+    },
+  })
+  await upload.done()
+}
+
 export async function getJSON(key) {
   const response = await s3Client.send(new GetObjectCommand({
     Bucket: BUCKET,
