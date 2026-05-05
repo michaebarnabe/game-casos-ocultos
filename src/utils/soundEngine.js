@@ -101,29 +101,44 @@ class SoundEngine {
   }
 
   // ── Ambient Music ─────────────────────────────────────────────────────────
-  // Queue ambient to start. If already had a user gesture, plays immediately.
-  // Otherwise, plays on next document click (browser autoplay policy).
   startAmbient() {
     if (!this._musicEnabled) return
     if (this._ambientStarted) return
+    
+    console.log('[Sound] Solicitando início da música ambiente...')
     this._ambientQueued = true
-    // Try immediate play (works if user already interacted with the page)
+    
+    // Tenta tocar imediatamente
     this._playAmbient()
   }
 
   _playAmbient() {
     if (!this._musicEnabled || this._ambientStarted) return
     if (!this._ambient) return
-    this._ambientStarted = true
-    this._ambientQueued = false
+    
+    // Verifica se o Howl está carregado
+    if (this._ambient.state() === 'unloaded') {
+      this._ambient.load()
+    }
+
     const id = this._ambient.play()
+    
     if (id !== undefined) {
+      console.log('[Sound] Música ambiente iniciada com sucesso.')
+      this._ambientStarted = true
+      this._ambientQueued = false
       this._ambient.fade(0, this._musicVolume, 2500, id)
+    } else {
+      console.warn('[Sound] Falha ao iniciar música (aguardando interação do usuário).')
     }
   }
 
   stopAmbient() {
-    if (!this._ambientStarted) return
+    if (!this._ambientStarted) {
+      this._ambientQueued = false
+      return
+    }
+    console.log('[Sound] Parando música ambiente...')
     this._ambientQueued = false
     this._ambient.fade(this._musicVolume, 0, 1200)
     setTimeout(() => {

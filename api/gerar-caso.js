@@ -28,7 +28,10 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: model,
         messages: [
-          { role: 'system', content: 'Você é um assistente especializado em criar cenários de jogos de investigação. Sempre responda apenas com JSON válido.' },
+          { 
+            role: 'system', 
+            content: 'Você é um mestre de RPG e escritor de mistérios experiente. Gere casos criminais complexos e ricos em detalhes. É CRÍTICO incluir o array de "eventos" com reviravoltas (testemunhas que mentem, documentos que aparecem) e "detalhesOcultos" na cena do crime, conforme solicitado no modelo JSON.' 
+          },
           { role: 'user', content: prompt }
         ],
         temperature: 1.0
